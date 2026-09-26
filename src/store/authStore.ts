@@ -6,6 +6,9 @@ import { normalizeAvatar } from '@/lib/avatar';
 
 interface AuthStore extends AuthState {
   login: (principal: string, password: string) => Promise<User>;
+  loginWithGoogle: (credential: string) => Promise<User>;
+  sendOtp: (email: string) => Promise<{ message: string; email: string; devOtp?: string; expiresInSeconds: number }>;
+  verifyOtp: (email: string, otp: string) => Promise<User>;
   register: (username: string, email: string, password: string) => Promise<User>;
   logout: () => void;
   logoutAsync: () => Promise<void>;
@@ -54,6 +57,62 @@ export const useAuthStore = create<AuthStore>((set) => ({
       const isEmail = principal.includes('@');
       const payload = isEmail ? { email: principal, password } : { username: principal, password };
       const response = await authService.login(payload);
+      const user = mapUser(response.user);
+      localStorage.setItem(TOKEN_KEY, response.accessToken);
+      localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      set({
+        user,
+        token: response.accessToken,
+        refreshToken: response.refreshToken,
+        isAuthenticated: true,
+        isAuthLoading: false,
+      });
+      return user;
+    } catch (error) {
+      set({ isAuthLoading: false });
+      throw error;
+    }
+  },
+
+  loginWithGoogle: async (credential) => {
+    set({ isAuthLoading: true });
+    try {
+      const response = await authService.loginWithGoogle(credential);
+      const user = mapUser(response.user);
+      localStorage.setItem(TOKEN_KEY, response.accessToken);
+      localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+      set({
+        user,
+        token: response.accessToken,
+        refreshToken: response.refreshToken,
+        isAuthenticated: true,
+        isAuthLoading: false,
+      });
+      return user;
+    } catch (error) {
+      set({ isAuthLoading: false });
+      throw error;
+    }
+  },
+
+  sendOtp: async (email) => {
+    set({ isAuthLoading: true });
+    try {
+      const result = await authService.sendOtp(email);
+      set({ isAuthLoading: false });
+      return result;
+    } catch (error) {
+      set({ isAuthLoading: false });
+      throw error;
+    }
+  },
+
+  verifyOtp: async (email, otp) => {
+    set({ isAuthLoading: true });
+    try {
+      const response = await authService.verifyOtp(email, otp);
       const user = mapUser(response.user);
       localStorage.setItem(TOKEN_KEY, response.accessToken);
       localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);

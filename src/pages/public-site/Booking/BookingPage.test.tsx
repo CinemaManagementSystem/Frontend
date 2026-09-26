@@ -12,7 +12,7 @@ vi.mock('@/store/movieStore', () => ({ useMovieStore: () => ({
   fetchCatalog: fetchCatalog,
 }) }));
 const { fetchCatalog } = vi.hoisted(() => ({ fetchCatalog: vi.fn().mockResolvedValue(undefined) }));
-vi.mock('@/store/authStore', () => ({ useAuthStore: () => ({ user: { id: 1, name: 'Test', email: 'test@example.test' } }) }));
+vi.mock('@/store/authStore', () => ({ useAuthStore: () => ({ user: { id: 1, name: 'Test', email: 'test@example.test' }, isAuthenticated: true, isAuthLoading: false }) }));
 vi.mock('@/services/showService', () => ({ showService: { getById: vi.fn() } }));
 vi.mock('@/services/seatService', () => ({ seatService: { list: vi.fn() } }));
 vi.mock('@/services/productService', () => ({ productService: { list: vi.fn().mockResolvedValue([]) } }));

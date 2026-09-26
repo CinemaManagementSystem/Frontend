@@ -10,18 +10,9 @@ function safeReturnPath(value: string | null): string | null {
 }
 
 export const GuestRoute: React.FC = () => {
-  const { user, isAuthenticated, isAuthLoading } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-
-  if (isAuthLoading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
-        <p className="text-xs font-medium text-muted-foreground">Checking access...</p>
-      </div>
-    );
-  }
 
   if (isAuthenticated && user) {
     const redirect = safeReturnPath(searchParams.get('redirect'));

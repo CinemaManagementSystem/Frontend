@@ -5,7 +5,14 @@ import type { AuthResponse } from '@/types/auth';
 const TOKEN_KEY = 'token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 const USER_KEY = 'auth_user';
-const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
+const PUBLIC_AUTH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/google',
+  '/auth/otp/send',
+  '/auth/otp/verify',
+];
 const PUBLIC_GET_PATHS = [
   '/movies',
   '/shows',

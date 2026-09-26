@@ -31,4 +31,19 @@ export const authService = {
       .post('/auth/logout', refreshToken ? { refreshToken } : undefined)
       .catch(() => undefined);
   },
+
+  async loginWithGoogle(credential: string): Promise<AuthResponse> {
+    const { data } = await apiClient.post<AuthResponse>('/auth/google', { credential });
+    return data;
+  },
+
+  async sendOtp(email: string): Promise<{ message: string; email: string; devOtp?: string; expiresInSeconds: number }> {
+    const { data } = await apiClient.post<{ message: string; email: string; devOtp?: string; expiresInSeconds: number }>('/auth/otp/send', { email });
+    return data;
+  },
+
+  async verifyOtp(email: string, otp: string): Promise<AuthResponse> {
+    const { data } = await apiClient.post<AuthResponse>('/auth/otp/verify', { email, otp });
+    return data;
+  },
 };
