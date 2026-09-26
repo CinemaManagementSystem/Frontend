@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input/Input';
 import { Button } from '@/components/ui/Button/Button';
 import { useAuthStore } from '@/store/authStore';
 import { getApiErrorMessage } from '@/services/apiClient';
+import { useTranslation } from 'react-i18next';
 
 function safeReturnPath(value: string | null): string | null {
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null;
@@ -13,9 +14,11 @@ function safeReturnPath(value: string | null): string | null {
 }
 
 export const LoginForm: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { login, loginWithGoogle, sendOtp, verifyOtp, isAuthLoading } = useAuthStore();
+
   const alertRef = useRef<HTMLDivElement>(null);
 
   const [authMode, setAuthMode] = useState<'password' | 'otp'>('password');
@@ -214,7 +217,7 @@ export const LoginForm: React.FC = () => {
               : 'text-muted-foreground hover:text-white'
           }`}
         >
-          Password
+          {t('auth.passwordAuth', 'Password')}
         </button>
         <button
           type="button"
@@ -226,7 +229,7 @@ export const LoginForm: React.FC = () => {
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          Email Code (OTP)
+          {t('auth.otpAuth', 'Email Code (OTP)')}
         </button>
       </div>
 
@@ -288,7 +291,7 @@ export const LoginForm: React.FC = () => {
             className="w-full bg-[#E50914] hover:bg-[#ff1f2d] text-white py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-lg shadow-[#E50914]/30 flex items-center justify-center gap-2"
           >
             <LogIn className="w-4 h-4" />
-            {isAuthLoading ? 'Signing in...' : 'Sign In'}
+            {isAuthLoading ? 'Signing in...' : t('login', 'Sign In')}
           </Button>
         </form>
       )}
@@ -397,7 +400,7 @@ export const LoginForm: React.FC = () => {
           <div className="w-full border-t border-border"></div>
         </div>
         <span className="relative bg-card px-3 text-xs uppercase tracking-wider text-muted-foreground">
-          or continue with
+          {t('auth.orContinueWith', 'or continue with')}
         </span>
       </div>
 
@@ -429,7 +432,7 @@ export const LoginForm: React.FC = () => {
               />
             </svg>
           </div>
-          <span>Sign in with Google</span>
+          <span>{t('auth.googleSignIn', 'Sign in with Google')}</span>
         </button>
       </div>
 

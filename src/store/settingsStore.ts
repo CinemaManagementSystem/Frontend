@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import i18n from '@/i18n';
 
 export type AppLanguage = 'en' | 'km' | 'fr';
 
@@ -54,9 +55,13 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
 
   setLanguage: (language) => {
     set({ language });
+    if (i18n.changeLanguage) {
+      i18n.changeLanguage(language);
+    }
     const { notifications } = get();
     persist({ notifications, language });
   },
+
 
   resetPreferences: () => {
     localStorage.removeItem(STORAGE_KEY);

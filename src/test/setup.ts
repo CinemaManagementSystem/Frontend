@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom';
+import '@/i18n';
 
 // Embla (used by the hero carousel) reads matchMedia during setup. JSDOM does
 // not provide it, so keep the browser contract available to component tests.

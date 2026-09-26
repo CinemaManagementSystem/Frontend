@@ -5,6 +5,7 @@ import { Providers } from '@/app/provider'
 import App from './App.tsx'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { ToastProvider } from '@/components/ui/Toast/Toast'
+import './i18n'
 import './index.css'
 
 installDevConsoleNoiseFilter()
