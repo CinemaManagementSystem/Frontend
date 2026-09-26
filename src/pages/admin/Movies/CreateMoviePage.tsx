@@ -68,7 +68,7 @@ const POPULAR_GENRES = [
   'Thriller',
 ];
 
-const COMMON_LANGUAGES = ['English', 'Khmer', 'French', 'Japanese', 'Korean', 'Chinese', 'Thai'];
+const COMMON_LANGUAGES = ['English', 'Khmer', 'French', 'Japanese', 'Korean', 'Chinese'];
 
 const DURATION_PRESETS = [90, 105, 120, 148, 165, 180];
 
