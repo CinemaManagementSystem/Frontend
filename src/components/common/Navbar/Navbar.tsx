@@ -30,6 +30,7 @@ import { CinematiqueLogo } from '@/components/common/CinematiqueLogo';
 import { PageContainer } from '@/components/layout/PageContainer';
 import type { User } from '@/types/auth';
 import { useTranslation } from '@/i18n';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import './Navbar.css';
 
 const LANGUAGE_OPTIONS: { value: AppLanguage; label: string; shortLabel: string; flag: string }[] = [
@@ -549,6 +550,11 @@ export const Navbar: React.FC = () => {
 
               <div className="mt-4 border-t border-border pt-4">
                 <CinemaSelector onSelect={closeMenus} mobile />
+              </div>
+
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Language / ភាសា</p>
+                <LanguageSwitcher />
               </div>
             </motion.div>
           </>

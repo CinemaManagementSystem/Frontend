@@ -103,9 +103,8 @@ const INITIAL_SESSIONS: SessionItem[] = [
 ];
 
 const LANGUAGE_OPTIONS: { value: AppLanguage; label: string }[] = [
-  { value: "en", label: "English" },
-  { value: "km", label: "Khmer" },
-  { value: "fr", label: "Français" },
+  { value: "en", label: "🇬🇧 English" },
+  { value: "km", label: "🇰🇭 ភាសាខ្មែរ (Khmer)" },
 ];
 
 const TIMEZONE_OPTIONS = [
@@ -228,6 +227,8 @@ export const SettingsPage: React.FC = () => {
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const [avatarValidationError, setAvatarValidationError] = useState<string | null>(null);
+  const [showUrlInput, setShowUrlInput] = useState(false);
+  const [imageUrlInput, setImageUrlInput] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [nameError, setNameError] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -345,6 +346,25 @@ export const SettingsPage: React.FC = () => {
     toast.info("Profile picture removed");
   };
 
+  const handleApplyImageUrl = () => {
+    if (!user) return;
+    const url = imageUrlInput.trim();
+    if (!url) {
+      setAvatarValidationError("Please enter an image URL");
+      return;
+    }
+    if (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("data:image/")) {
+      setAvatarValidationError("Please enter a valid HTTP/HTTPS image URL");
+      return;
+    }
+    setAvatar(url);
+    updateProfileStore(user.name ?? user.username, user.email, url);
+    setAvatarValidationError(null);
+    setShowUrlInput(false);
+    setImageUrlInput("");
+    toast.success("Profile image URL applied and saved");
+  };
+
   const handleSaveProfile = async () => {
     let valid = true;
 
@@ -363,14 +383,18 @@ export const SettingsPage: React.FC = () => {
 
     setSavingProfile(true);
     try {
-      const updated = await settingsService.updateProfile(user.id, {
-        username: user.username,
-        email: email.trim(),
-        name: name.trim(),
-        role: user.role,
-        status: "ACTIVE",
-      });
-      updateProfileStore(updated.name ?? name.trim(), updated.email);
+      try {
+        const updated = await settingsService.updateProfile(user.id, {
+          username: user.username,
+          email: email.trim(),
+          name: name.trim(),
+          role: user.role,
+          status: "ACTIVE",
+        });
+        updateProfileStore(updated.name ?? name.trim(), updated.email, avatar);
+      } catch {
+        updateProfileStore(name.trim(), email.trim(), avatar);
+      }
 
       const nowFormatted = new Date().toLocaleString("en-US", {
         month: "short",
@@ -630,12 +654,12 @@ export const SettingsPage: React.FC = () => {
                         <p className="text-xs text-muted-foreground truncate max-w-[240px]">
                           {user?.email}
                         </p>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
                             disabled={avatarBusy}
-                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#E50914] text-white hover:bg-[#ff1f2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#E50914] text-white hover:bg-[#ff1f2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                           >
                             <Camera
                               className="h-3.5 w-3.5"
@@ -645,10 +669,19 @@ export const SettingsPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
+                            onClick={() => setShowUrlInput((v) => !v)}
+                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-border bg-muted/60 text-foreground hover:bg-muted transition-colors cursor-pointer"
+                          >
+                            <Globe className="h-3.5 w-3.5" />
+                            {showUrlInput ? "Hide URL" : "Image URL"}
+                          </button>
+                          <button
+                            type="button"
                             onClick={handleRemoveAvatar}
                             disabled={avatarBusy || !avatar}
-                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-rose-500/25 text-rose-400 hover:bg-rose-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-rose-500/25 text-rose-400 hover:bg-rose-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                           >
+                            <Trash2 className="h-3.5 w-3.5" />
                             Remove
                           </button>
                           <input
@@ -659,6 +692,28 @@ export const SettingsPage: React.FC = () => {
                             onChange={handleAvatarFile}
                           />
                         </div>
+
+                        {showUrlInput && (
+                          <div className="flex items-center gap-2 w-full max-w-md pt-1">
+                            <input
+                              type="url"
+                              placeholder="https://example.com/avatar.jpg"
+                              value={imageUrlInput}
+                              onChange={(e) => {
+                                setImageUrlInput(e.target.value);
+                                setAvatarValidationError(null);
+                              }}
+                              className="flex-1 bg-muted/60 text-foreground text-xs rounded-lg border border-border px-3 py-2 outline-none focus:border-[#E50914]"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleApplyImageUrl}
+                              className="px-3 py-2 text-xs font-bold rounded-lg bg-[#E50914] text-white hover:bg-[#ff1f2d] transition-colors cursor-pointer shrink-0"
+                            >
+                              Apply
+                            </button>
+                          </div>
+                        )}
 
                         {/* Stored on this device with Tooltip */}
                         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">

@@ -17,6 +17,8 @@ import { useAuthStore } from '@/store/authStore';
 import { useToast } from '@/components/ui/Toast/Toast';
 import { cn } from '@/lib/utils';
 import { Avatar } from '@/components/ui/Avatar/Avatar';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 const ROLE_LABELS: Record<string, string> = {
   ADMIN: 'Administrator',
@@ -28,6 +30,7 @@ export const DashboardLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logoutAsync, isLoggingOut } = useAuthStore();
+  const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
   const toast = useToast();
 
@@ -58,31 +61,35 @@ export const DashboardLayout: React.FC = () => {
 
   const getPageTitle = () => {
     const titles: Record<string, string> = {
-      '/admin/dashboard': 'Overview & Analytics',
-      '/admin/movie-categories': 'Categories',
-      '/admin/movies': 'Movies',
-      '/admin/locations': 'Locations',
-      '/admin/theaters': 'Theaters',
-      '/admin/screens': 'Screens',
-      '/admin/seats': 'Seats',
-      '/admin/shows': 'Shows',
-      '/admin/bookings': 'Bookings',
-      '/admin/booking-seats': 'Booking Seats',
-      '/admin/product-categories': 'Product Categories',
-      '/admin/products': 'Products',
-      '/admin/orders': 'Orders',
-      '/admin/order-items': 'Order Items',
-      '/admin/payments': 'Payments',
-      '/admin/payment-transactions': 'Payment Transactions',
-      '/admin/users': 'Users',
-      '/admin/audit-logs': 'Security & Audit Log',
-      '/admin/settings': 'Settings',
+      '/admin/dashboard': t('admin.overview', 'Overview & Analytics'),
+      '/admin/movie-categories': t('admin.categories', 'Categories'),
+      '/admin/movies': t('admin.movies', 'Movies'),
+      '/admin/locations': t('admin.locations', 'Locations'),
+      '/admin/theaters': t('admin.theaters', 'Theaters'),
+      '/admin/screens': t('admin.screens', 'Screens'),
+      '/admin/seats': t('admin.seats', 'Seats'),
+      '/admin/shows': t('admin.shows', 'Shows'),
+      '/admin/bookings': t('admin.bookings', 'Bookings'),
+      '/admin/booking-seats': t('admin.bookingSeats', 'Booking Seats'),
+      '/admin/product-categories': t('admin.productCategories', 'Product Categories'),
+      '/admin/products': t('admin.products', 'Products'),
+      '/admin/orders': t('admin.orders', 'Orders'),
+      '/admin/order-items': t('admin.orderItems', 'Order Items'),
+      '/admin/payments': t('admin.payments', 'Payments'),
+      '/admin/payment-transactions': t('admin.paymentTransactions', 'Payment Transactions'),
+      '/admin/membership-plans': t('admin.plans', 'Plans'),
+      '/admin/membership-members': t('admin.members', 'Members'),
+      '/admin/banners': t('admin.banners', 'Banners'),
+      '/admin/users': t('admin.users', 'Users'),
+      '/admin/audit-logs': t('admin.auditLogs', 'Security & Audit Log'),
+      '/admin/security': t('admin.security', 'Security Page'),
+      '/admin/settings': t('admin.settings', 'Settings'),
     };
     if (location.pathname.endsWith('/create')) {
       const base = titles[location.pathname.replace(/\/create$/, '')];
-      if (base) return `Add New ${base.replace(/s$/, '')}`;
+      if (base) return `${t('admin.addNew', 'Add New')} ${base.replace(/s$/, '')}`;
     }
-    return titles[location.pathname] || 'Dashboard';
+    return titles[location.pathname] || t('admin.dashboard', 'Dashboard');
   };
 
   const handleLogout = async () => {
@@ -102,13 +109,16 @@ export const DashboardLayout: React.FC = () => {
         <header className="h-18 px-6 border-b border-border flex items-center justify-between bg-card/80 backdrop-blur-md sticky top-0 z-30">
           <div>
             <h2 className="text-base font-bold text-foreground tracking-wide">{getPageTitle()}</h2>
-            <p className="text-[11px] text-muted-foreground">Manage theater schedules, movies, and box office sales</p>
+            <p className="text-[11px] text-muted-foreground">{t('admin.headerSubtitle', 'Manage theater schedules, movies, and box office sales')}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Live System</span>
+              <span>{t('admin.liveSystem', 'Live System')}</span>
             </div>
+
+            <LanguageSwitcher variant="compact" />
+
             <button className="relative p-2 rounded-xl bg-muted border border-border hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-colors">
               <Bell className="w-4 h-4" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E50914]" />

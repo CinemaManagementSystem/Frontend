@@ -1,41 +1,100 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Globe } from 'lucide-react';
+import { useSettingsStore, type AppLanguage } from '@/store/settingsStore';
+import { cn } from '@/lib/utils';
 
 interface LanguageSwitcherProps {
   className?: string;
-  showDemoText?: boolean;
+  size?: 'sm' | 'md';
+  variant?: 'pill' | 'compact' | 'cards';
+  showLabel?: boolean;
 }
 
 export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   className = '',
-  showDemoText = false,
+  size = 'sm',
+  variant = 'pill',
+  showLabel = false,
 }) => {
-  const { t, i18n } = useTranslation();
-  const currentLang = i18n.resolvedLanguage || i18n.language || 'en';
+  const { i18n } = useTranslation();
+  const { language, setLanguage } = useSettingsStore();
 
-  const handleLanguageChange = (lng: 'en' | 'km') => {
+  const currentLng = (i18n.resolvedLanguage || i18n.language || language || 'en').startsWith('km')
+    ? 'km'
+    : 'en';
+
+  const handleLanguageChange = (lng: AppLanguage) => {
+    setLanguage(lng);
     i18n.changeLanguage(lng);
     localStorage.setItem('i18nextLng', lng);
   };
 
+  if (variant === 'compact') {
+    return (
+      <div className={cn('inline-flex items-center gap-1 rounded-xl bg-muted/60 p-1 border border-border backdrop-blur-sm', className)}>
+        <button
+          type="button"
+          onClick={() => handleLanguageChange('en')}
+          className={cn(
+            'flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all',
+            currentLng === 'en'
+              ? 'bg-[#E50914] text-white shadow-sm'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted/80',
+          )}
+          title="Switch to English"
+          aria-label="Switch to English"
+        >
+          <span>🇬🇧</span>
+          <span>EN</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleLanguageChange('km')}
+          className={cn(
+            'flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all',
+            currentLng === 'km'
+              ? 'bg-[#E50914] text-white shadow-sm'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted/80',
+          )}
+          title="ប្តូរទៅភាសាខ្មែរ"
+          aria-label="ប្តូរទៅភាសាខ្មែរ"
+        >
+          <span>🇰🇭</span>
+          <span>KH</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className={`flex flex-col gap-2 ${className}`}>
-      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md">
-        <Globe className="w-4 h-4 text-muted-foreground ml-1.5 mr-1" />
+    <div className={cn('flex items-center gap-1.5', className)}>
+      {showLabel && (
+        <span className="text-xs text-muted-foreground flex items-center gap-1">
+          <Globe className="w-3.5 h-3.5" />
+          <span>Language:</span>
+        </span>
+      )}
+      <div className={cn(
+        'inline-flex items-center gap-1 rounded-xl bg-card/80 border border-border p-1 shadow-sm backdrop-blur-md',
+        size === 'sm' ? 'h-9' : 'h-10'
+      )}>
+        <Globe className={cn('text-muted-foreground ml-1.5 mr-0.5 shrink-0', size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4')} />
         
         {/* English Button */}
         <button
           type="button"
           onClick={() => handleLanguageChange('en')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-            currentLang.startsWith('en')
+          className={cn(
+            'flex items-center gap-1.5 rounded-lg font-bold transition-all cursor-pointer',
+            size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-xs',
+            currentLng === 'en'
               ? 'bg-[#E50914] text-white shadow-md shadow-[#E50914]/30'
-              : 'text-muted-foreground hover:text-white hover:bg-white/5'
-          }`}
+              : 'text-muted-foreground hover:text-foreground hover:bg-accent/10'
+          )}
           aria-label="Switch to English"
         >
-          <span>🇬🇧</span>
+          <span className="text-sm leading-none">🇬🇧</span>
           <span>English</span>
         </button>
 
@@ -43,24 +102,19 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         <button
           type="button"
           onClick={() => handleLanguageChange('km')}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-            currentLang.startsWith('km')
+          className={cn(
+            'flex items-center gap-1.5 rounded-lg font-bold transition-all cursor-pointer',
+            size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-xs',
+            currentLng === 'km'
               ? 'bg-[#E50914] text-white shadow-md shadow-[#E50914]/30'
-              : 'text-muted-foreground hover:text-white hover:bg-white/5'
-          }`}
+              : 'text-muted-foreground hover:text-foreground hover:bg-accent/10'
+          )}
           aria-label="ប្តូរទៅភាសាខ្មែរ"
         >
-          <span>🇰🇭</span>
+          <span className="text-sm leading-none">🇰🇭</span>
           <span>ភាសាខ្មែរ</span>
         </button>
       </div>
-
-      {showDemoText && (
-        <div className="text-xs text-muted-foreground p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
-          <p className="font-bold text-foreground">{t('welcome')}</p>
-          <p>{t('login')} · {t('register')} · {t('book_now')}</p>
-        </div>
-      )}
     </div>
   );
 };

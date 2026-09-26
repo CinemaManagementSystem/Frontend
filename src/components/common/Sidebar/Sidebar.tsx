@@ -32,6 +32,7 @@ import { LogoutModal } from "@/components/common/LogoutModal/LogoutModal";
 import { useToast } from "@/components/ui/Toast/Toast";
 import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "react-i18next";
 
 interface MenuItem {
   name: string;
@@ -48,6 +49,7 @@ export const Sidebar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
+  const { t } = useTranslation();
   const { user, logoutAsync, isLoggingOut } = useAuthStore();
   const [logoutOpen, setLogoutOpen] = useState(false);
 
@@ -60,67 +62,67 @@ export const Sidebar: React.FC = () => {
 
   const sections: MenuSection[] = [
     {
-      label: "Cinema",
+      label: t('admin.cinema', 'Cinema'),
       items: [
-        { name: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
-        { name: "Categories", path: "/admin/movie-categories", icon: Tags },
-        { name: "Movies", path: "/admin/movies", icon: Clapperboard },
-        { name: "Locations", path: "/admin/locations", icon: MapPin },
-        { name: "Theaters", path: "/admin/theaters", icon: Building2 },
-        { name: "Screens", path: "/admin/screens", icon: MonitorPlay },
-        { name: "Seats", path: "/admin/seats", icon: Armchair },
-        { name: "Shows", path: "/admin/shows", icon: CalendarClock },
+        { name: t('admin.dashboard', 'Dashboard'), path: "/admin/dashboard", icon: LayoutDashboard },
+        { name: t('admin.categories', 'Categories'), path: "/admin/movie-categories", icon: Tags },
+        { name: t('admin.movies', 'Movies'), path: "/admin/movies", icon: Clapperboard },
+        { name: t('admin.locations', 'Locations'), path: "/admin/locations", icon: MapPin },
+        { name: t('admin.theaters', 'Theaters'), path: "/admin/theaters", icon: Building2 },
+        { name: t('admin.screens', 'Screens'), path: "/admin/screens", icon: MonitorPlay },
+        { name: t('admin.seats', 'Seats'), path: "/admin/seats", icon: Armchair },
+        { name: t('admin.shows', 'Shows'), path: "/admin/shows", icon: CalendarClock },
       ],
     },
     {
-      label: "Sales",
+      label: t('admin.sales', 'Sales'),
       items: [
-        { name: "Bookings", path: "/admin/bookings", icon: Ticket },
-        { name: "Booking Seats", path: "/admin/booking-seats", icon: Armchair },
-        { name: "Orders", path: "/admin/orders", icon: ShoppingCart },
+        { name: t('admin.bookings', 'Bookings'), path: "/admin/bookings", icon: Ticket },
+        { name: t('admin.bookingSeats', 'Booking Seats'), path: "/admin/booking-seats", icon: Armchair },
+        { name: t('admin.orders', 'Orders'), path: "/admin/orders", icon: ShoppingCart },
         {
-          name: "Order Items",
+          name: t('admin.orderItems', 'Order Items'),
           path: "/admin/order-items",
           icon: UtensilsCrossed,
         },
-        { name: "Promotions", path: "/admin/promotions", icon: Megaphone },
+        { name: t('admin.promotions', 'Promotions'), path: "/admin/promotions", icon: Megaphone },
       ],
     },
     {
-      label: "Products",
+      label: t('admin.products', 'Products'),
       items: [
         {
-          name: "Product Categories",
+          name: t('admin.productCategories', 'Product Categories'),
           path: "/admin/product-categories",
           icon: Package,
         },
-        { name: "Products", path: "/admin/products", icon: Popcorn },
+        { name: t('admin.products', 'Products'), path: "/admin/products", icon: Popcorn },
       ],
     },
     {
-      label: "Payments",
+      label: t('admin.payments', 'Payments'),
       items: [
-        { name: "Payments", path: "/admin/payments", icon: CreditCard },
+        { name: t('admin.payments', 'Payments'), path: "/admin/payments", icon: CreditCard },
         {
-          name: "Payment Transactions",
+          name: t('admin.paymentTransactions', 'Payment Transactions'),
           path: "/admin/payment-transactions",
           icon: ReceiptText,
         },
       ],
     },
     {
-      label: "Membership",
+      label: t('admin.membership', 'Membership'),
       items: [
-        { name: "Plans", path: "/admin/membership-plans", icon: Crown },
-        { name: "Members", path: "/admin/membership-members", icon: Users },
+        { name: t('admin.plans', 'Plans'), path: "/admin/membership-plans", icon: Crown },
+        { name: t('admin.members', 'Members'), path: "/admin/membership-members", icon: Users },
       ],
     },
     {
-      label: "Administration",
+      label: t('admin.administration', 'Administration'),
       items: [
-        { name: "Banners", path: "/admin/banners", icon: Images },
-        { name: "Users", path: "/admin/users", icon: Users },
-        { name: "Security Page", path: "/admin/security", icon: ShieldCheck },
+        { name: t('admin.banners', 'Banners'), path: "/admin/banners", icon: Images },
+        { name: t('admin.users', 'Users'), path: "/admin/users", icon: Users },
+        { name: t('admin.security', 'Security Page'), path: "/admin/security", icon: ShieldCheck },
       ],
     },
   ].filter((section) => section.items.length > 0);
@@ -153,7 +155,7 @@ export const Sidebar: React.FC = () => {
                 CINEMA<span className="text-[#E50914]">TIQUE</span>
               </h1>
               <span className="text-[10px] font-bold tracking-widest text-[#E50914] uppercase leading-relaxed block">
-                Admin Portal
+                {t('admin.portal', 'Admin Portal')}
               </span>
             </div>
           </Link>
@@ -234,7 +236,7 @@ export const Sidebar: React.FC = () => {
           className="flex h-9 items-center gap-3 rounded-lg px-3 text-xs font-semibold leading-none text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
         >
           <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <span className="truncate">Settings</span>
+          <span className="truncate">{t('admin.settings', 'Settings')}</span>
         </Link>
 
         {/* User Card */}
