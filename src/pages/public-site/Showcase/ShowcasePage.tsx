@@ -8,6 +8,7 @@ import {
   Film,
   Sparkles,
   Ticket,
+  LoaderCircle,
   X,
 } from 'lucide-react';
 import { useMovieAdminStore } from '@/store/movieAdminStore';
@@ -158,7 +159,10 @@ export const ShowcasePage: React.FC = () => {
       {/* Catalog */}
       <PageContainer as="section">
         {loading ? (
-          <div className="py-24 text-center text-muted-foreground text-sm">Loading live catalog…</div>
+          <div className="py-24 flex flex-col items-center justify-center gap-3 text-muted-foreground text-sm">
+            <LoaderCircle className="h-8 w-8 animate-spin text-[var(--primary)]" />
+            <span>Loading live catalog…</span>
+          </div>
         ) : filtered.length > 0 ? (
           <motion.div
             variants={containerVariants}

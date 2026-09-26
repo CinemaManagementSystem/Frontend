@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Palette, Shield, Bell, Camera, Globe, Trash2, CheckCircle2 } from 'lucide-react';
+import { Palette, Shield, Bell, Camera, Globe, Trash2, CheckCircle2, LoaderCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { useAuthStore } from '@/store/authStore';
@@ -13,6 +13,44 @@ interface SettingRowProps {
   title: string;
   description: string;
   children: React.ReactNode;
+}
+
+function resizeImageToAvatar(file: File, maxSize = 256): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > maxSize) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          }
+        } else {
+          if (height > maxSize) {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(e.target?.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = reject;
+      img.src = String(e.target?.result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 const SettingRow: React.FC<SettingRowProps> = ({ icon, title, description, children }) => {
@@ -41,9 +79,17 @@ export const SettingsPage: React.FC = () => {
   const [displayName, setDisplayName] = useState(user?.name ?? user?.username ?? '');
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
 
-  const handleAvatarFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+  React.useEffect(() => {
+    if (user) {
+      setDisplayName(user.name || user.username || '');
+    }
+  }, [user?.name, user?.username]);
+
+  const handleAvatarFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
 
@@ -52,23 +98,26 @@ export const SettingsPage: React.FC = () => {
       toast.error('Please choose a valid image (PNG, JPG, or WEBP)');
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('File size exceeds 2 MB. Please select a smaller photo.');
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error('File size exceeds 8 MB. Please select a smaller photo.');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = String(reader.result ?? '');
-      updateProfile(user.name ?? user.username, user.email, dataUrl);
+    try {
+      setAvatarBusy(true);
+      const dataUrl = await resizeImageToAvatar(file, 256);
+      updateProfile(displayName.trim() || user.name || user.username, user.email, dataUrl);
       toast.success('Profile photo updated and saved');
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      toast.error('Could not process the selected image file');
+    } finally {
+      setAvatarBusy(false);
+    }
   };
 
   const handleRemoveAvatar = () => {
     if (!user) return;
-    updateProfile(user.name ?? user.username, user.email, null);
+    updateProfile(displayName.trim() || user.name || user.username, user.email, null);
     toast.info('Profile picture reset to default avatar');
   };
 
@@ -79,23 +128,28 @@ export const SettingsPage: React.FC = () => {
       toast.error('Please enter an image URL');
       return;
     }
-    updateProfile(user.name ?? user.username, user.email, trimmed);
+    updateProfile(displayName.trim() || user.name || user.username, user.email, trimmed);
     setShowUrlInput(false);
     setImageUrl('');
     toast.success('Profile photo updated with custom URL');
   };
 
-  const handleSaveProfile = () => {
+  const handleSaveProfile = async () => {
     if (!user) return;
     const trimmedName = displayName.trim();
     if (!trimmedName) {
       toast.error('Display name cannot be empty');
       return;
     }
-    updateProfile(trimmedName, user.email, user.avatar);
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2500);
-    toast.success('Profile details saved successfully');
+    setIsSaving(true);
+    try {
+      updateProfile(trimmedName, user.email, user.avatar);
+      setIsSaved(true);
+      setTimeout(() => setIsSaved(false), 2500);
+      toast.success('Profile details saved successfully');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -154,10 +208,15 @@ export const SettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#E50914] text-white hover:bg-[#ff1f2d] transition-all cursor-pointer shadow-sm"
+                  disabled={avatarBusy}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-[#E50914] text-white hover:bg-[#ff1f2d] transition-all cursor-pointer shadow-sm disabled:opacity-60"
                 >
-                  <Camera className="w-3.5 h-3.5" />
-                  {t('settings.uploadNew', 'Upload New')}
+                  {avatarBusy ? (
+                    <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Camera className="w-3.5 h-3.5" />
+                  )}
+                  {avatarBusy ? t('common.loading', 'Loading...') : t('settings.uploadNew', 'Upload New')}
                 </button>
                 <button
                   type="button"
@@ -235,10 +294,15 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={handleSaveProfile}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E50914] text-white font-bold text-xs hover:bg-[#ff1f2d] shadow-md shadow-[#E50914]/25 transition-all cursor-pointer"
+              disabled={isSaving}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E50914] text-white font-bold text-xs hover:bg-[#ff1f2d] shadow-md shadow-[#E50914]/25 transition-all cursor-pointer disabled:opacity-60"
             >
-              {isSaved ? <CheckCircle2 className="w-4 h-4 text-emerald-300" /> : null}
-              {isSaved ? 'Saved!' : t('settings.saveChanges', 'Save Changes')}
+              {isSaving ? (
+                <LoaderCircle className="w-4 h-4 animate-spin" />
+              ) : isSaved ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+              ) : null}
+              {isSaving ? t('common.loading', 'Saving...') : isSaved ? 'Saved!' : t('settings.saveChanges', 'Save Changes')}
             </button>
           </div>
         </motion.div>

@@ -14,6 +14,7 @@ import {
   ShoppingBag,
   Ticket,
   User as UserIcon,
+  LoaderCircle,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -83,8 +84,8 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
           onClick={() => setOpen((value) => !value)}
           className="avatar-pill"
         >
-          <Avatar src={user.avatar} alt={user.username} className="h-6 w-6 border border-[var(--primary)]" />
-          <span className="max-w-[90px] truncate">{user.username}</span>
+          <Avatar src={user.avatar} alt={user.name || user.username} className="h-6 w-6 border border-[var(--primary)]" />
+          <span className="max-w-[120px] truncate">{user.name || user.username}</span>
           <ChevronDown className={cn('h-3.5 w-3.5 text-white/50 transition-transform', open && 'rotate-180')} />
         </button>
 
@@ -100,9 +101,9 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
                 className={cn(dropdownPanelClass, 'right-0 top-full w-60')}
               >
                 <div className="mb-1 flex items-center gap-2.5 border-b border-white/10 px-3 py-2.5">
-                  <Avatar src={user.avatar} alt={user.username} className="h-9 w-9 border border-[var(--primary)]" />
+                  <Avatar src={user.avatar} alt={user.name || user.username} className="h-9 w-9 border border-[var(--primary)]" />
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-white">{user.username}</p>
+                    <p className="truncate text-xs font-bold text-white">{user.name || user.username}</p>
                     <p className="truncate text-[10px] text-white/50">{user.email}</p>
                     <span className="mt-0.5 inline-block rounded bg-[var(--primary)]/20 px-2 py-0.5 text-[9px] font-black uppercase text-[var(--primary)]">
                       {user.role}
@@ -200,7 +201,11 @@ const CinemaSelector: React.FC<CinemaSelectorProps> = ({ onSelect, mobile = fals
           onClick={() => setOpen((value) => !value)}
           onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}
         >
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+          {loading && cinemas.length === 0 ? (
+            <LoaderCircle className="h-3.5 w-3.5 shrink-0 text-[var(--primary)] animate-spin" aria-hidden="true" />
+          ) : (
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+          )}
           <span className="min-w-0 flex-1 truncate">
             {loading && cinemas.length === 0 ? t.common.loading : selectedCinema?.name ?? t.nav.allCinemas}
           </span>
@@ -235,7 +240,7 @@ const CinemaSelector: React.FC<CinemaSelectorProps> = ({ onSelect, mobile = fals
       </div>
       {error && (
         <p role="status" className="cinema-nav-picker-error">
-          Cinema list unavailable. <button type="button" onClick={() => void fetchCinemas(true)} disabled={loading}>{loading ? t.common.loading : t.common.retry}</button>
+          Cinema list unavailable. <button type="button" onClick={() => void fetchCinemas(true)} disabled={loading}>{loading ? <span className="inline-flex items-center gap-1"><LoaderCircle className="h-3 w-3 animate-spin" />{t.common.loading}</span> : t.common.retry}</button>
         </p>
       )}
       {!loading && !error && cinemas.length === 0 && (

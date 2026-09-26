@@ -88,7 +88,20 @@ const refreshAccessToken = async (): Promise<AuthResponse> => {
     .then((response) => {
       window.localStorage.setItem(TOKEN_KEY, response.accessToken);
       window.localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
-      window.localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+      const emailKey = response.user.email?.trim().toLowerCase();
+      const customAvatar = emailKey
+        ? (window.localStorage.getItem(`cinematique_avatar_${emailKey}`) || window.localStorage.getItem(`cinematique_avatar_${response.user.id}`))
+        : null;
+      const customName = emailKey
+        ? (window.localStorage.getItem(`cinematique_name_${emailKey}`) || window.localStorage.getItem(`cinematique_name_${response.user.id}`))
+        : null;
+      const mergedUser = {
+        ...response.user,
+        name: customName || response.user.name || response.user.username,
+        username: customName || response.user.username,
+        avatar: customAvatar || response.user.avatar,
+      };
+      window.localStorage.setItem(USER_KEY, JSON.stringify(mergedUser));
       return response;
     })
     .finally(() => {

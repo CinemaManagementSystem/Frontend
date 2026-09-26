@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MapPin, ChevronDown, Check } from 'lucide-react';
+import { MapPin, ChevronDown, Check, LoaderCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCinemaStore } from '@/store/cinemaStore';
 import { cn } from '@/lib/utils';
@@ -89,7 +89,10 @@ export const CinemaSelect: React.FC<CinemaSelectProps> = ({
               </button>
               <div className="location-dropdown-divider" aria-hidden="true" />
               {loading && cinemas.length === 0 ? (
-                <div className="px-4 py-3 text-sm text-white/50">Loading cinemas...</div>
+                <div className="flex items-center gap-2 px-4 py-3 text-sm text-white/60">
+                  <LoaderCircle className="h-4 w-4 animate-spin text-[var(--primary)] shrink-0" />
+                  <span>Loading cinemas...</span>
+                </div>
               ) : (
                 cinemas.map((cinema) => (
                   <button

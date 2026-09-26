@@ -26,7 +26,24 @@ function clearPersistedAuth() {
 }
 
 function mapUser(user: User): User {
-  return { ...user, role: normalizeUserRole(user.role), avatar: normalizeAvatar(user.avatar) };
+  const emailKey = user.email?.trim().toLowerCase();
+  const customAvatar = (typeof window !== 'undefined' && emailKey)
+    ? (localStorage.getItem(`cinematique_avatar_${emailKey}`) || localStorage.getItem(`cinematique_avatar_${user.id}`))
+    : null;
+  const customName = (typeof window !== 'undefined' && emailKey)
+    ? (localStorage.getItem(`cinematique_name_${emailKey}`) || localStorage.getItem(`cinematique_name_${user.id}`))
+    : null;
+
+  const avatar = customAvatar || user.avatar;
+  const name = customName || user.name || user.username;
+
+  return {
+    ...user,
+    name,
+    username: customName || user.username,
+    role: normalizeUserRole(user.role),
+    avatar: normalizeAvatar(avatar),
+  };
 }
 
 function loadPersisted(): { user: User | null; token: string | null; refreshToken: string | null } {
@@ -163,9 +180,35 @@ export const useAuthStore = create<AuthStore>((set) => ({
   updateProfile: (name, email, avatar) => {
     set((state) => {
       if (!state.user) return state;
-      const updated: User = { ...state.user, name, email };
-      if (avatar !== undefined) updated.avatar = avatar ?? undefined;
-      localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      const cleanName = name?.trim();
+      const updated: User = {
+        ...state.user,
+        name: cleanName || state.user.name || state.user.username,
+        username: cleanName || state.user.username,
+        email: email || state.user.email,
+      };
+      if (avatar !== undefined) {
+        updated.avatar = avatar ?? undefined;
+      }
+      try {
+        const emailKey = updated.email?.trim().toLowerCase();
+        if (cleanName) {
+          if (emailKey) localStorage.setItem(`cinematique_name_${emailKey}`, cleanName);
+          localStorage.setItem(`cinematique_name_${updated.id}`, cleanName);
+        }
+        if (avatar !== undefined) {
+          if (avatar) {
+            if (emailKey) localStorage.setItem(`cinematique_avatar_${emailKey}`, avatar);
+            localStorage.setItem(`cinematique_avatar_${updated.id}`, avatar);
+          } else {
+            if (emailKey) localStorage.removeItem(`cinematique_avatar_${emailKey}`);
+            localStorage.removeItem(`cinematique_avatar_${updated.id}`);
+          }
+        }
+        localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      } catch (err) {
+        console.warn('Failed to persist user profile to localStorage', err);
+      }
       return { user: updated };
     });
   },
