@@ -863,9 +863,9 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Row 2: Revenue Chart (2 cols) & Booking Status Breakdown (1 col) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 min-w-0">
         {/* 2. Dual-Axis Revenue & Bookings Combo Chart */}
-        <div className="lg:col-span-2 p-5 rounded-xl bg-card border border-border space-y-4">
+        <div className="xl:col-span-2 min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
@@ -978,7 +978,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 5. Booking Status Breakdown (Donut Chart) */}
-        <div className="p-5 rounded-xl bg-card border border-border space-y-4 flex flex-col justify-between">
+        <div className="min-w-0 p-5 rounded-xl bg-card border border-border space-y-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-foreground tracking-tight">Booking Breakdown</h3>
@@ -1032,9 +1032,9 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Row 3: Screen Occupancy (Heatmap / List) (2 cols) & Top Movies by Revenue (1 col) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 min-w-0">
         {/* 3. Screen Occupancy Heatmap & List */}
-        <div className="lg:col-span-2 p-5 rounded-xl bg-card border border-border space-y-4">
+        <div className="xl:col-span-2 min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-foreground tracking-tight">Screen Occupancy</h3>
@@ -1090,8 +1090,8 @@ export const DashboardPage: React.FC = () => {
             <EmptyState title="No active screens" hint="Screens will appear here when configured." />
           ) : occupancyView === 'heatmap' ? (
             /* Heatmap Matrix */
-            <div className="space-y-3 overflow-x-auto">
-              <table className="w-full border-collapse min-w-[560px]">
+            <div className="space-y-3 overflow-x-auto w-full max-w-full min-w-0 pb-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+              <table className="w-full border-collapse min-w-[540px]">
                 <thead>
                   <tr>
                     <th className="text-left text-[11px] font-semibold text-muted-foreground pb-2 w-32">
@@ -1234,7 +1234,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 4. Top Movies by Revenue Ranking */}
-        <div className="p-5 rounded-xl bg-card border border-border space-y-4 flex flex-col justify-between">
+        <div className="min-w-0 p-5 rounded-xl bg-card border border-border space-y-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-500" />
@@ -1308,9 +1308,9 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Row 4: Needs Attention (1 col) & Recent Activity (2 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 min-w-0">
         {/* 6. Needs Attention with Dynamic Rules */}
-        <div className="p-5 rounded-xl bg-card border border-border space-y-4">
+        <div className="min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -1357,7 +1357,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 7. Recent Activity with Status Filter & Colored Amount */}
-        <div className="lg:col-span-2 p-5 rounded-xl bg-card border border-border space-y-4">
+        <div className="xl:col-span-2 min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div>

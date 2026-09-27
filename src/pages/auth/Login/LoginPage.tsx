@@ -2,16 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LoginForm } from '@/components/forms/LoginForm/LoginForm';
-import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation();
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <LanguageSwitcher />
-      </div>
       <div className="text-center space-y-1">
         <h2 className="text-2xl font-black text-foreground uppercase tracking-tight">
           {t('auth.welcomeBack', 'Welcome back to Cinematique')}

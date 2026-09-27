@@ -1,9 +1,13 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import { Film, ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { PageContainer } from '@/components/layout/PageContainer';
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 
 export const AuthLayout: React.FC = () => {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen relative flex flex-col justify-between bg-background text-foreground selection:bg-[#E50914] selection:text-white overflow-hidden">
       {/* Background Graphic Ambient Glow */}
@@ -26,13 +30,16 @@ export const AuthLayout: React.FC = () => {
           </span>
         </Link>
 
-        <Link
-          to="/"
-          className="flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Home</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <LanguageSwitcher variant="compact" />
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">{t('common.backToHome', 'Back to Home')}</span>
+          </Link>
+        </div>
       </PageContainer>
 
       {/* Main Form Center Box */}

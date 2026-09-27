@@ -106,10 +106,10 @@ export const DashboardLayout: React.FC = () => {
   const roleLabel = ROLE_LABELS[user?.role ?? 'ADMIN'] ?? 'Administrator';
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground selection:bg-[#E50914] selection:text-white">
+    <div className="h-screen flex bg-background text-foreground selection:bg-[#E50914] selection:text-white overflow-hidden">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 px-4 sm:px-6 border-b border-border flex items-center justify-between bg-card/80 backdrop-blur-md sticky top-0 z-30">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+        <header className="h-16 px-4 sm:px-6 border-b border-border flex items-center justify-between bg-card/95 backdrop-blur-md shrink-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"

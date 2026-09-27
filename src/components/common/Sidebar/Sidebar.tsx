@@ -160,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       <aside
         className={cn(
           "bg-sidebar border-r border-sidebar-border flex flex-col justify-between shrink-0 h-screen overflow-hidden",
-          "fixed inset-y-0 left-0 z-50 w-72 transition-transform duration-300 ease-in-out lg:static lg:w-64 lg:translate-x-0 lg:z-auto",
+          "fixed inset-y-0 left-0 z-50 w-72 transition-transform duration-300 ease-in-out lg:static lg:h-full lg:w-64 lg:shrink-0 lg:translate-x-0 lg:z-auto",
           isOpen ? "translate-x-0 shadow-2xl shadow-black/80" : "-translate-x-full lg:translate-x-0"
         )}
       >
