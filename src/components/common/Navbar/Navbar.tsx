@@ -304,6 +304,17 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
   const handleSearchSubmit = (query: string) => {
     if (!query.trim()) return;
     closeMenus();
@@ -503,20 +514,36 @@ export const Navbar: React.FC = () => {
           <>
             <motion.button
               type="button"
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm lg:hidden"
               aria-label="Close navigation menu"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={closeMenus}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             />
             <motion.div
-              className="fixed bottom-0 right-0 top-0 z-50 flex w-[min(360px,88vw)] flex-col border-l border-border bg-card p-4 pt-20 text-card-foreground shadow-2xl backdrop-blur-xl lg:hidden"
-              initial={{ opacity: 0, x: 36 }}
+              className="fixed bottom-0 right-0 top-0 z-50 flex w-[min(360px,88vw)] flex-col border-l border-white/10 bg-[#0e0e11] p-5 text-white shadow-2xl lg:hidden overflow-y-auto"
+              initial={{ opacity: 0, x: 40 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 36 }}
-              transition={{ duration: 0.18 }}
+              exit={{ opacity: 0, x: 40 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
             >
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10 shrink-0">
+                <Link to="/" onClick={closeMenus} className="flex items-center">
+                  <CinematiqueLogo className="h-7 w-auto object-contain" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={closeMenus}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  aria-label="Close menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Search Bar */}
               <div className="mb-4">
                 <SearchAutocomplete
                   size="sm"
@@ -527,6 +554,7 @@ export const Navbar: React.FC = () => {
                 />
               </div>
 
+              {/* Navigation Links */}
               <nav className="space-y-1" aria-label="Mobile public navigation">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
@@ -535,17 +563,18 @@ export const Navbar: React.FC = () => {
                       key={link.name}
                       to={link.path}
                       end={link.end}
+                      onClick={closeMenus}
                       className={({ isActive }) =>
                         cn(
-                          'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors',
-                          isActive ? 'bg-accent/15 text-foreground font-bold' : 'text-muted-foreground hover:bg-accent/10 hover:text-foreground',
+                          'flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors',
+                          isActive ? 'bg-[var(--primary)]/15 text-white font-bold border border-[var(--primary)]/30' : 'text-zinc-400 hover:bg-white/5 hover:text-white',
                         )
                       }
                     >
                       {({ isActive }) => (
                         <>
-                          <Icon className={cn('h-5 w-5', isActive && 'text-[var(--primary)]')} />
-                          {link.name}
+                          <Icon className={cn('h-5 w-5 shrink-0', isActive ? 'text-[var(--primary)]' : 'text-zinc-400')} />
+                          <span>{link.name}</span>
                         </>
                       )}
                     </NavLink>
@@ -553,12 +582,15 @@ export const Navbar: React.FC = () => {
                 })}
               </nav>
 
-              <div className="mt-4 border-t border-border pt-4">
+              {/* Cinema Selector */}
+              <div className="mt-4 border-t border-white/10 pt-4">
+                <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">Location / រោងភាពយន្ត</p>
                 <CinemaSelector onSelect={closeMenus} mobile />
               </div>
 
-              <div className="mt-4 border-t border-border pt-4">
-                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Language / ភាសា</p>
+              {/* Language Switcher */}
+              <div className="mt-4 border-t border-white/10 pt-4 pb-2">
+                <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">Language / ភាសា</p>
                 <LanguageSwitcher />
               </div>
             </motion.div>

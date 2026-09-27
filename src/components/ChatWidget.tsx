@@ -164,7 +164,7 @@ export function ChatWidget() {
     <>
       {/* ---------- Chat Window ---------- */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-50 flex w-[375px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 text-slate-900 shadow-2xl shadow-slate-900/15 backdrop-blur-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 dark:border-gray-700/80 dark:bg-gray-900/95 dark:text-gray-100 dark:shadow-black/60 sm:w-[410px]">
+        <div className="fixed bottom-24 right-3 sm:right-6 lg:bottom-24 lg:right-6 z-50 flex w-[calc(100vw-1.5rem)] max-w-[375px] flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white/95 text-slate-900 shadow-2xl shadow-slate-900/15 backdrop-blur-xl transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 dark:border-gray-700/80 dark:bg-gray-900/95 dark:text-gray-100 dark:shadow-black/60 sm:w-[410px]">
           
           {/* ---- Header ---- */}
           <div className="flex items-center justify-between bg-gradient-to-r from-red-600 via-red-600 to-rose-600 px-5 py-3.5 shadow-md">
@@ -291,19 +291,19 @@ export function ChatWidget() {
       )}
 
       {/* ---------- Floating Action Button ---------- */}
-      <div className="fixed bottom-6 right-6 z-50 group">
+      <div className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50 group">
         {/* Glow backdrop pulse effect on hover */}
         <div className="absolute -inset-1.5 rounded-full bg-gradient-to-r from-red-600 to-rose-600 opacity-40 blur-md transition-all duration-300 group-hover:opacity-80 group-hover:blur-lg animate-pulse dark:opacity-60 dark:group-hover:opacity-100" />
         
         <button
           onClick={() => setIsOpen((o) => !o)}
-          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-red-600 via-red-600 to-rose-600 text-white shadow-xl shadow-red-600/30 transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1 active:scale-95 border border-white/30"
+          className="relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-gradient-to-r from-red-600 via-red-600 to-rose-600 text-white shadow-xl shadow-red-600/30 transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1 active:scale-95 border border-white/30"
           aria-label={isOpen ? 'Close chat' : 'Open chat'}
         >
           {isOpen ? (
-            <X className="h-6 w-6 transition-transform duration-300 group-hover:rotate-90" />
+            <X className="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-300 group-hover:rotate-90" />
           ) : (
-            <Bot className="h-7 w-7 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+            <Bot className="h-6 w-6 sm:h-7 sm:w-7 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
           )}
         </button>
 

@@ -25,6 +25,7 @@ import {
   ChevronDown,
   ShieldCheck,
   Images,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
@@ -45,7 +46,12 @@ interface MenuSection {
   items: MenuItem[];
 }
 
-export const Sidebar: React.FC = () => {
+export interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
@@ -141,141 +147,168 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 bg-sidebar border-r border-sidebar-border flex flex-col justify-between shrink-0 h-screen sticky top-0 overflow-hidden">
-      {/* Top Section */}
-      <div className="flex flex-col flex-1 min-h-0">
-        {/* Brand */}
-        <div className="h-16 px-6 flex items-center gap-3 border-b border-sidebar-border shrink-0">
-          <Link to="/admin/dashboard" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-xl bg-[#E50914] flex items-center justify-center shadow-md shadow-[#E50914]/25 group-hover:scale-105 transition-transform">
-              <Film className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-sm font-black tracking-wider text-sidebar-foreground uppercase leading-tight">
-                CINEMA<span className="text-[#E50914]">TIQUE</span>
-              </h1>
-              <span className="text-[10px] font-bold tracking-widest text-[#E50914] uppercase leading-relaxed block">
-                {t('admin.portal', 'Admin Portal')}
-              </span>
-            </div>
-          </Link>
-        </div>
+    <>
+      {/* Mobile Drawer Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden transition-opacity"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
 
-        {/* Navigation */}
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {sections.map((section) => {
-            const open = !collapsed[section.label];
-            const sectionActive = isSectionActive(section);
-            return (
-              <div key={section.label} className="rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => toggleSection(section.label)}
-                  className={cn(
-                    "grid h-8 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-3 text-[10px] font-bold uppercase leading-none tracking-wider transition-colors",
-                    sectionActive
-                      ? "text-sidebar-foreground"
-                      : "text-muted-foreground hover:text-sidebar-foreground",
-                  )}
-                >
-                  <span className="truncate text-left">{section.label}</span>
-                  <ChevronDown
-                    className={cn(
-                      "h-3.5 w-3.5 shrink-0 justify-self-end transition-transform",
-                      open ? "" : "-rotate-90",
-                    )}
-                  />
-                </button>
-                {open && (
-                  <div className="mt-0.5 space-y-0.5">
-                    {section.items.map((item) => {
-                      const Icon = item.icon;
-                      const active = isActive(item.path);
-                      return (
-                        <Link
-                          key={item.path}
-                          to={item.path}
-                          title={item.name}
-                          className={cn(
-                            "relative flex h-9 items-center gap-3 rounded-md px-3 text-xs font-medium leading-none transition-colors",
-                            active
-                              ? "bg-[#E50914]/15 text-[#E50914] font-semibold"
-                              : "text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent",
-                          )}
-                        >
-                          {active && (
-                            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-md bg-[#E50914]" />
-                          )}
-                          <Icon
-                            className={cn(
-                              "w-4 h-4 shrink-0",
-                              active
-                                ? "text-[#E50914]"
-                                : "text-muted-foreground",
-                            )}
-                          />
-                          <span className="truncate leading-relaxed">
-                            {item.name}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
+      <aside
+        className={cn(
+          "bg-sidebar border-r border-sidebar-border flex flex-col justify-between shrink-0 h-screen overflow-hidden",
+          "fixed inset-y-0 left-0 z-50 w-72 transition-transform duration-300 ease-in-out lg:static lg:w-64 lg:translate-x-0 lg:z-auto",
+          isOpen ? "translate-x-0 shadow-2xl shadow-black/80" : "-translate-x-full lg:translate-x-0"
+        )}
+      >
+        {/* Top Section */}
+        <div className="flex flex-col flex-1 min-h-0">
+          {/* Brand */}
+          <div className="h-16 px-5 sm:px-6 flex items-center justify-between border-b border-sidebar-border shrink-0">
+            <Link to="/admin/dashboard" onClick={onClose} className="flex items-center gap-3 group">
+              <div className="w-9 h-9 rounded-xl bg-[#E50914] flex items-center justify-center shadow-md shadow-[#E50914]/25 group-hover:scale-105 transition-transform">
+                <Film className="w-5 h-5 text-white" />
               </div>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Bottom Section */}
-      <div className="shrink-0 space-y-2 border-t border-sidebar-border bg-sidebar p-3">
-        {/* Settings */}
-        <Link
-          to="/admin/settings"
-          className="flex h-9 items-center gap-3 rounded-lg px-3 text-xs font-semibold leading-none text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-        >
-          <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <span className="truncate">{t('admin.settings', 'Settings')}</span>
-        </Link>
-
-        {/* User Card */}
-        {user && (
-          <div className="relative flex min-w-0 items-center gap-2 rounded-xl border border-sidebar-border bg-sidebar-accent p-2">
-            <Link
-              to="/admin/settings"
-              title="Open profile settings"
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition hover:bg-sidebar/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
-            >
-              <Avatar
-                src={user.avatar}
-                alt={user.username}
-                className="h-8 w-8 shrink-0 border border-[#E50914]"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-bold leading-tight text-sidebar-foreground">
-                  {user.name ?? user.username}
-                </p>
-                <p className="truncate text-[10px] leading-tight text-muted-foreground">
-                  {user.email}
-                </p>
-                <p className="truncate text-[9px] font-bold uppercase leading-tight tracking-wider text-[#E50914]">
-                  {user.role}
-                </p>
+              <div>
+                <h1 className="text-sm font-black tracking-wider text-sidebar-foreground uppercase leading-tight">
+                  CINEMA<span className="text-[#E50914]">TIQUE</span>
+                </h1>
+                <span className="text-[10px] font-bold tracking-widest text-[#E50914] uppercase leading-relaxed block">
+                  {t('admin.portal', 'Admin Portal')}
+                </span>
               </div>
             </Link>
             <button
               type="button"
-              onClick={() => setLogoutOpen(true)}
-              title="Sign out"
-              aria-label="Sign out"
-              className="flex h-9 w-9 min-h-9 min-w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-sidebar-accent lg:hidden transition-colors cursor-pointer"
+              aria-label="Close sidebar"
             >
-              <LogOut className="h-4 w-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
-        )}
-      </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 space-y-1 overflow-y-auto p-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            {sections.map((section) => {
+              const open = !collapsed[section.label];
+              const sectionActive = isSectionActive(section);
+              return (
+                <div key={section.label} className="rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(section.label)}
+                    className={cn(
+                      "grid h-8 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-3 text-[10px] font-bold uppercase leading-none tracking-wider transition-colors",
+                      sectionActive
+                        ? "text-sidebar-foreground"
+                        : "text-muted-foreground hover:text-sidebar-foreground",
+                    )}
+                  >
+                    <span className="truncate text-left">{section.label}</span>
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 shrink-0 justify-self-end transition-transform",
+                        open ? "" : "-rotate-90",
+                      )}
+                    />
+                  </button>
+                  {open && (
+                    <div className="mt-0.5 space-y-0.5">
+                      {section.items.map((item) => {
+                        const Icon = item.icon;
+                        const active = isActive(item.path);
+                        return (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            onClick={onClose}
+                            title={item.name}
+                            className={cn(
+                              "relative flex h-9 items-center gap-3 rounded-md px-3 text-xs font-medium leading-none transition-colors",
+                              active
+                                ? "bg-[#E50914]/15 text-[#E50914] font-semibold"
+                                : "text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent",
+                            )}
+                          >
+                            {active && (
+                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-md bg-[#E50914]" />
+                            )}
+                            <Icon
+                              className={cn(
+                                "w-4 h-4 shrink-0",
+                                active
+                                  ? "text-[#E50914]"
+                                  : "text-muted-foreground",
+                              )}
+                            />
+                            <span className="truncate leading-relaxed">
+                              {item.name}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom Section */}
+        <div className="shrink-0 space-y-2 border-t border-sidebar-border bg-sidebar p-3">
+          {/* Settings */}
+          <Link
+            to="/admin/settings"
+            onClick={onClose}
+            className="flex h-9 items-center gap-3 rounded-lg px-3 text-xs font-semibold leading-none text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          >
+            <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">{t('admin.settings', 'Settings')}</span>
+          </Link>
+
+          {/* User Card */}
+          {user && (
+            <div className="relative flex min-w-0 items-center gap-2 rounded-xl border border-sidebar-border bg-sidebar-accent p-2">
+              <Link
+                to="/admin/settings"
+                onClick={onClose}
+                title="Open profile settings"
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition hover:bg-sidebar/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
+              >
+                <Avatar
+                  src={user.avatar}
+                  alt={user.username}
+                  className="h-8 w-8 shrink-0 border border-[#E50914]"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold leading-tight text-sidebar-foreground">
+                    {user.name ?? user.username}
+                  </p>
+                  <p className="truncate text-[10px] leading-tight text-muted-foreground">
+                    {user.email}
+                  </p>
+                  <p className="truncate text-[9px] font-bold uppercase leading-tight tracking-wider text-[#E50914]">
+                    {user.role}
+                  </p>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setLogoutOpen(true)}
+                title="Sign out"
+                aria-label="Sign out"
+                className="flex h-9 w-9 min-h-9 min-w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
 
       <LogoutModal
         isOpen={logoutOpen}
@@ -284,5 +317,6 @@ export const Sidebar: React.FC = () => {
         onConfirm={handleLogout}
       />
     </aside>
+    </>
   );
 };

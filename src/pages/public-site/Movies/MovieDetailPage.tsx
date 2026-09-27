@@ -136,12 +136,12 @@ export const MovieDetailPage: React.FC = () => {
           <div className="relative min-h-[360px] w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#7d0009] via-[#1b060b] to-black shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:min-h-0 sm:aspect-[16/6]">
             <img src={movie.backdropUrl || movie.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover object-center opacity-95 saturate-110" aria-hidden="true" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/58 to-black/8" aria-hidden="true" />
-            <div className="relative flex h-full max-w-[580px] flex-col justify-center px-6 py-8 sm:px-10 lg:px-16">
-              <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-red-400/50 bg-red-950/35 px-4 py-1.5 text-xs font-semibold text-white">
+            <div className="relative flex h-full max-w-[580px] flex-col justify-center px-4 py-6 sm:px-10 lg:px-16">
+              <span className="mb-2 sm:mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-red-400/50 bg-red-950/35 px-3 py-1 sm:px-4 sm:py-1.5 text-xs font-semibold text-white">
                 <Film className="h-3.5 w-3.5" aria-hidden="true" />
                 {movie.status === 'COMING_SOON' ? 'Coming soon' : 'Now showing'}
               </span>
-              <h1 className="max-w-xl text-3xl font-extrabold leading-[1.02] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,.45)] sm:text-4xl lg:text-5xl">{movie.title}</h1>
+              <h1 className="max-w-xl text-2xl font-extrabold leading-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,.45)] sm:text-4xl lg:text-5xl">{movie.title}</h1>
               <div className="mt-5 grid max-w-lg gap-x-6 gap-y-2.5 sm:grid-cols-2">
                 {metaRows.map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex min-w-0 items-center gap-2.5">

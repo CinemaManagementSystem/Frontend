@@ -37,7 +37,7 @@ export const MainLayout: React.FC = () => {
       <div className="relative isolate flex min-h-screen flex-col bg-transparent text-foreground selection:bg-[#E50914] selection:text-white">
         <PageBackdrop />
         <Navbar />
-        <main className="relative z-10 flex-1 overflow-hidden">
+        <main className="relative z-10 flex-1 overflow-hidden pb-16 lg:pb-0">
         <AnimatePresence mode="wait">
           <motion.div
             key={pathname}
@@ -54,7 +54,7 @@ export const MainLayout: React.FC = () => {
         </main>
         <Footer />
         <nav
-        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-black/90 px-3 pt-2 backdrop-blur-xl lg:hidden"
+        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-black/95 px-3 pt-2 pb-2 backdrop-blur-xl lg:hidden"
         aria-label="Mobile quick navigation"
       >
         {[

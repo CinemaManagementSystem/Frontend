@@ -12,6 +12,7 @@ import {
   Shield,
   ShieldCheck,
   User as UserIcon,
+  Menu,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useToast } from '@/components/ui/Toast/Toast';
@@ -36,11 +37,13 @@ export const DashboardLayout: React.FC = () => {
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on route change
+  // Close dropdown and sidebar on route change
   useEffect(() => {
     setProfileOpen(false);
+    setSidebarOpen(false);
   }, [location.pathname]);
 
   // Click outside listener
@@ -104,12 +107,22 @@ export const DashboardLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-background text-foreground selection:bg-[#E50914] selection:text-white">
-      <Sidebar />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-18 px-6 border-b border-border flex items-center justify-between bg-card/80 backdrop-blur-md sticky top-0 z-30">
-          <div>
-            <h2 className="text-base font-bold text-foreground tracking-wide">{getPageTitle()}</h2>
-            <p className="text-[11px] text-muted-foreground">{t('admin.headerSubtitle', 'Manage theater schedules, movies, and box office sales')}</p>
+        <header className="h-16 px-4 sm:px-6 border-b border-border flex items-center justify-between bg-card/80 backdrop-blur-md sticky top-0 z-30">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors lg:hidden cursor-pointer"
+              aria-label="Open sidebar"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold text-foreground tracking-wide truncate max-w-[170px] sm:max-w-none">{getPageTitle()}</h2>
+              <p className="hidden sm:block text-[11px] text-muted-foreground truncate">{t('admin.headerSubtitle', 'Manage theater schedules, movies, and box office sales')}</p>
+            </div>
           </div>
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
