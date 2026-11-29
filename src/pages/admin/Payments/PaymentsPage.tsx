@@ -32,20 +32,26 @@ const columns: CrudColumn<Payment>[] = [
   {
     key: 'id',
     header: 'Payment ID',
-    render: (row) => <span className="font-mono text-xs font-semibold text-foreground">#{row.id}</span>,
+    render: (row) => <span className="font-mono text-xs font-semibold tabular-numeric text-white">#{row.id}</span>,
   },
   {
     key: 'amount',
     header: 'Amount',
-    render: (row) => <span className="font-bold text-foreground">{formatCurrency(row.amount)}</span>,
+    render: (row) => <span className="font-bold tabular-numeric text-white">{formatCurrency(row.amount)}</span>,
   },
   {
     key: 'paymentMethod',
     header: 'Method',
     render: (row) => (
-      <Badge variant={row.paymentMethod === 'KHQR' ? 'outline' : 'secondary'} size="sm">
+      <span
+        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+          row.paymentMethod === 'KHQR'
+            ? 'border-sky-500/25 bg-sky-500/15 text-sky-300'
+            : 'border-[#F5B942]/25 bg-[#F5B942]/15 text-[#F5B942]'
+        }`}
+      >
         {row.paymentMethod}
-      </Badge>
+      </span>
     ),
   },
   {
@@ -118,9 +124,9 @@ const columns: CrudColumn<Payment>[] = [
     header: 'Paid At',
     render: (row) =>
       row.paidAt ? (
-        <span className="text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(row.paidAt)}</span>
+        <span className="whitespace-nowrap text-xs tabular-numeric text-[#A0A7B4]">{formatDateTime(row.paidAt)}</span>
       ) : (
-        <span className="text-muted-foreground">—</span>
+        <span className="text-[#64748B]">—</span>
       ),
   },
 ];
@@ -158,19 +164,19 @@ export const PaymentsPage: React.FC = () => {
       label: 'Total Payments',
       value: payments.length,
       icon: CreditCard,
-      tone: 'border-border bg-muted text-foreground',
+      tone: 'border-[#262E40] bg-[#151922] text-white',
     },
     {
       label: 'Completed (Paid)',
       value: payments.filter((p) => p.status === 'PAID').length,
       icon: CheckCircle2,
-      tone: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
+      tone: 'border-[#22C55E]/25 bg-[#22C55E]/15 text-[#4ae176]',
     },
     {
       label: 'Pending Confirmation',
       value: payments.filter((p) => p.status === 'PENDING').length,
       icon: Clock,
-      tone: 'border-amber-500/20 bg-amber-500/10 text-amber-400',
+      tone: 'border-[#F5B942]/25 bg-[#F5B942]/15 text-[#F5B942]',
     },
     {
       label: 'Collected Revenue',
@@ -180,7 +186,7 @@ export const PaymentsPage: React.FC = () => {
           .reduce((sum, p) => sum + p.amount, 0),
       ),
       icon: DollarSign,
-      tone: 'border-sky-500/20 bg-sky-500/10 text-sky-400',
+      tone: 'border-sky-500/25 bg-sky-500/15 text-sky-300',
     },
   ];
 
@@ -233,7 +239,10 @@ export const PaymentsPage: React.FC = () => {
     },
     {
       title: 'Confirm Payment',
-      icon: <CheckCircle2 className="w-4 h-4" />,
+      label: 'Confirm Cash',
+      variant: 'success',
+      icon: <CheckCircle2 className="w-3.5 h-3.5" />,
+      hidden: (row) => row.status !== 'PENDING',
       disabled: (row) => row.status !== 'PENDING',
       onClick: async (row) => {
         if (!window.confirm(`Confirm payment #${row.id}?`)) return;

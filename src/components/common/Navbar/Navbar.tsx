@@ -45,7 +45,7 @@ interface CinemaSelectorProps {
 }
 
 const dropdownPanelClass =
-  'absolute z-50 mt-2 origin-top rounded-2xl border border-white/10 bg-black/95 backdrop-blur-xl p-2 text-white shadow-2xl';
+  'absolute z-50 mt-2 origin-top rounded-2xl border border-[#303847] bg-[#1e1f25]/95 backdrop-blur-xl p-2 text-[#e2e2e9] shadow-2xl';
 
 interface UserMenuProps {
   user: User;
@@ -82,11 +82,25 @@ const UserMenu: React.FC<UserMenuProps> = ({ user }) => {
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="avatar-pill"
+          className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-[#303847] bg-[#1a1b21] py-1 pl-1 pr-3 text-xs font-semibold text-[#e2e2e9] transition-colors hover:border-[#f9bc45]/50 hover:bg-[#282a2f]"
         >
-          <Avatar src={user.avatar} alt={user.name || user.username} className="h-6 w-6 border border-[var(--primary)]" />
-          <span className="max-w-[120px] truncate">{user.name || user.username}</span>
-          <ChevronDown className={cn('h-3.5 w-3.5 text-white/50 transition-transform', open && 'rotate-180')} />
+          <div className="relative h-7 w-7 shrink-0">
+            <Avatar
+              src={user.avatar}
+              alt={user.name || user.username}
+              className="h-7 w-7 shrink-0 rounded-full ring-2 ring-[#f9bc45]/60 shadow-[0_0_12px_rgba(245,185,66,0.3)]"
+            />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0c0e13] bg-[#f9bc45]" />
+          </div>
+          <div className="hidden shrink-0 text-left sm:flex sm:flex-col">
+            <span className="max-w-[96px] truncate text-[11px] font-semibold leading-tight text-[#e2e2e9]">
+              {user.name || user.username}
+            </span>
+            <span className="text-[9px] font-bold uppercase leading-none tracking-wider text-[#f9bc45]">
+              {user.role || 'Patron'}
+            </span>
+          </div>
+          <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 text-[#94a3b8] transition-transform', open && 'rotate-180')} />
         </button>
 
         <AnimatePresence>
@@ -267,8 +281,9 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { name: t.nav.home, path: '/', icon: Home, end: true },
-    { name: t.nav.cinemas, path: '/cinemas', icon: MapPin, end: true },
-    { name: t.nav.offers, path: '/promotion', icon: Gift, end: true },
+    { name: 'Movies', path: '/movies', icon: Ticket, end: false },
+    { name: t.nav.cinemas, path: '/cinemas', icon: MapPin, end: false },
+    { name: t.nav.offers, path: '/promotion', icon: Gift, end: false },
     { name: t.nav.fnb, path: '/fnb', icon: ShoppingBag, end: true },
     { name: t.nav.membership, path: '/membership', icon: Crown, end: true },
   ];
@@ -338,23 +353,58 @@ export const Navbar: React.FC = () => {
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 w-full text-foreground transition-colors duration-200 border-b border-border',
-        scrolled ? 'bg-background/90 backdrop-blur-xl shadow-sm' : 'bg-background/60 backdrop-blur-md',
+        'sticky top-0 z-40 w-full border-b border-[#303847]/70 text-[#e2e2e9] transition-colors duration-200',
+        scrolled
+          ? 'bg-[#0c0e13]/95 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.55)]'
+          : 'bg-[#0c0e13]/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.45)]',
       )}
     >
-      {/* Row 1: Search | Logo | Actions */}
-      <PageContainer className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3">
-        {/* Left: Search Bar */}
-        <div className="flex min-w-0 items-center justify-start">
+      {/* Primary Obsidian Header Bar */}
+      <PageContainer className="flex h-[72px] items-center justify-between gap-4">
+        {/* Left: Single Brand Logo + Primary Nav Pills */}
+        <div className="flex min-w-0 items-center gap-4 xl:gap-6">
+          <Link
+            to="/"
+            onClick={closeMenus}
+            className="flex shrink-0 items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0e13]"
+            aria-label="Legend Cinema Home"
+          >
+            <CinematiqueLogo className="h-7 w-auto object-contain sm:h-8" />
+          </Link>
+
+          <nav className="hidden lg:flex min-w-0 items-center gap-1" aria-label="Primary navigation">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.name}
+                to={link.path}
+                end={link.end}
+                className={({ isActive }) =>
+                  cn(
+                    'whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold tracking-wide transition-all xl:px-3',
+                    isActive
+                      ? 'bg-[#E50914] text-white shadow-[0_0_16px_rgba(229,9,20,0.45)]'
+                      : 'text-[#94a3b8] hover:bg-[#282a2f] hover:text-[#e2e2e9]',
+                  )
+                }
+              >
+                {link.name}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        {/* Right: Search, Cinema Picker, Tickets, Notifications, User, Language */}
+        <div className="flex shrink-0 items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => navigate('/movies')}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-accent/10 lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#303847] bg-[#1a1b21] text-[#94a3b8] transition-colors hover:bg-[#282a2f] hover:text-[#e2e2e9] xl:hidden"
             aria-label={t.nav.searchMovies}
           >
             <Search className="h-4 w-4" />
           </button>
-          <div className="hidden w-64 lg:block">
+
+          <div className="hidden w-40 shrink-0 xl:block 2xl:w-52">
             <SearchAutocomplete
               size="sm"
               value={searchQuery}
@@ -363,42 +413,22 @@ export const Navbar: React.FC = () => {
               onSelect={handleSuggestionSelect}
             />
           </div>
-        </div>
 
-        {/* Center: Brand Logo */}
-        <Link
-          to="/"
-          onClick={closeMenus}
-          className="flex items-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-          aria-label="Legend Cinema Home"
-        >
-          <CinematiqueLogo className="h-7 w-auto object-contain md:h-10" />
-        </Link>
+          <div className="hidden shrink-0 md:block">
+            <CinemaSelector onSelect={closeMenus} />
+          </div>
 
-        {/* Right: Actions (Ticket, User/Join, Bell, Language) */}
-        <div className="flex min-w-0 items-center justify-end gap-2.5 sm:gap-3">
           {/* Ticket Button */}
           <button
             type="button"
             onClick={handleTicketClick}
-            className="hidden h-10 items-center gap-2 rounded-full border border-white/10 bg-black/40 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:flex"
+            title={t.nav.ticket}
+            aria-label={t.nav.ticket}
+            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#303847] bg-[#1a1b21] px-3 text-xs font-semibold text-[#e2e2e9] transition-colors hover:border-[#f9bc45]/50 hover:bg-[#282a2f] sm:flex"
           >
-            <Ticket className="h-4 w-4 text-[var(--primary)]" />
-            {t.nav.ticket}
+            <Ticket className="h-4 w-4 shrink-0 text-[#f9bc45]" />
+            <span className="hidden 2xl:inline">{t.nav.ticket}</span>
           </button>
-
-          {/* Account / Join Now */}
-          {isAuthenticated && user ? (
-            <UserMenu user={user} />
-          ) : (
-            <Link
-              to="/login"
-              className="avatar-pill"
-            >
-              <UserIcon className="h-3.5 w-3.5 text-[var(--primary)]" />
-              {t.nav.joinNow}
-            </Link>
-          )}
 
           <NotificationModal
             isAuthenticated={isAuthenticated}
@@ -407,25 +437,38 @@ export const Navbar: React.FC = () => {
             onCreateAccount={() => goToAuth('/register')}
           />
 
+          {/* Account / Join Now */}
+          {isAuthenticated && user ? (
+            <UserMenu user={user} />
+          ) : (
+            <Link
+              to="/login"
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-[#303847] bg-[#1a1b21] px-3.5 text-xs font-bold text-[#e2e2e9] transition-colors hover:border-[#E50914]/60 hover:bg-[#282a2f]"
+            >
+              <UserIcon className="h-3.5 w-3.5 text-[#E50914]" />
+              <span>{t.nav.joinNow}</span>
+            </Link>
+          )}
+
           {/* Language Selector */}
-          <div ref={languageRef} className="relative hidden sm:block">
+          <div ref={languageRef} className="relative hidden shrink-0 sm:block">
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card/70 px-3 text-sm font-semibold text-foreground transition-colors hover:border-[var(--primary)]/60 hover:bg-accent/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#303847] bg-[#1a1b21] px-2.5 text-xs font-semibold text-[#e2e2e9] transition-colors hover:border-[#f9bc45]/50 hover:bg-[#282a2f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
               aria-label={t.nav.selectLanguage}
               aria-haspopup="menu"
               aria-expanded={languageOpen}
               onClick={() => setLanguageOpen((open) => !open)}
             >
-              <span className="flex h-5 w-5 items-center justify-center overflow-hidden rounded-full text-base leading-none" aria-hidden="true">
+              <span className="flex h-4 w-4 items-center justify-center overflow-hidden rounded-full text-sm leading-none" aria-hidden="true">
                 {selectedLanguageOption.flag}
               </span>
               <span className="font-semibold uppercase">{selectedLanguageOption.shortLabel}</span>
-              <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform', languageOpen && 'rotate-180')} />
+              <ChevronDown className={cn('h-3.5 w-3.5 text-[#94a3b8] transition-transform', languageOpen && 'rotate-180')} />
             </button>
             {languageOpen && (
               <div
-                className="absolute right-0 top-full z-[100] mt-2 w-44 overflow-hidden rounded-xl border border-border bg-card p-1 text-card-foreground shadow-2xl backdrop-blur-md"
+                className="absolute right-0 top-full z-[100] mt-2 w-44 overflow-hidden rounded-xl border border-[#303847] bg-[#1e1f25] p-1 text-[#e2e2e9] shadow-2xl backdrop-blur-md"
                 role="menu"
                 aria-label="Language options"
               >
@@ -441,8 +484,8 @@ export const Navbar: React.FC = () => {
                         setLanguageOpen(false);
                       }}
                       className={cn(
-                        'flex h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-semibold transition-colors hover:bg-accent/10',
-                        selected ? 'text-[var(--primary)] font-bold' : 'text-foreground/85',
+                        'flex h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-semibold transition-colors hover:bg-[#282a2f]',
+                        selected ? 'text-[#f9bc45] font-bold' : 'text-[#e2e2e9]/85',
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
@@ -451,7 +494,7 @@ export const Navbar: React.FC = () => {
                         </span>
                         <span className="truncate">{option.label}</span>
                       </span>
-                      {selected && <Check className="h-4 w-4 shrink-0 text-[var(--primary)]" aria-hidden="true" />}
+                      {selected && <Check className="h-4 w-4 shrink-0 text-[#f9bc45]" aria-hidden="true" />}
                     </button>
                   );
                 })}
@@ -461,53 +504,15 @@ export const Navbar: React.FC = () => {
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-accent/10 lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#303847] bg-[#1a1b21] text-[#e2e2e9] transition-colors hover:bg-[#282a2f] lg:hidden"
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-
         </div>
       </PageContainer>
-
-      {/* Row 2: Nav Links | Cinema Selector */}
-      <div className="hidden border-t border-white/10 lg:block">
-        <PageContainer className="flex h-[52px] items-center justify-between">
-          {/* Nav Links */}
-          <nav className="flex items-center gap-8" aria-label="Public sub navigation">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-
-              return (
-                <NavLink
-                  key={link.name}
-                  to={link.path}
-                  end={link.end}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-2 text-sm font-medium transition-colors md:text-[15px]',
-                      isActive
-                        ? 'font-bold text-white'
-                        : 'hover:text-white'
-                    )
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon className={cn('h-[18px] w-[18px]', isActive ? 'text-[var(--primary)]' : '')} />
-                      {link.name}
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </nav>
-
-          <CinemaSelector onSelect={closeMenus} />
-        </PageContainer>
-      </div>
 
       <AnimatePresence>
         {mobileMenuOpen && (

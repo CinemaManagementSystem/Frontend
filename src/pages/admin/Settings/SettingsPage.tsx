@@ -23,6 +23,7 @@ import {
   Save,
   Settings2,
   Shield,
+  ShieldCheck,
   Smartphone,
   Sun,
   Trash2,
@@ -42,13 +43,16 @@ import { Spinner } from "@/components/ui/Spinner/Spinner";
 import { Modal } from "@/components/ui/Modal/Modal";
 import { Badge } from "@/components/ui/Badge/Badge";
 import { cn } from "@/lib/utils";
+import { normalizeUserRole } from "@/lib/authRole";
+import { AdminPageHeader } from "@/components/admin/PageHeader/AdminPageHeader";
+import { useTranslation } from "react-i18next";
 import {
   DEFAULT_AVATAR_URL,
   getAvatarSrc,
   normalizeAvatar,
 } from "@/lib/avatar";
 
-type SettingsTab = "profile" | "preferences" | "danger";
+type SettingsTab = "profile" | "security" | "preferences" | "danger";
 type DangerStep = "confirm" | "type";
 type ThemeMode = "dark" | "light" | "system";
 
@@ -182,7 +186,7 @@ const SectionCard: React.FC<SectionCardProps> = ({
   icon,
   children,
 }) => (
-  <div className="bg-card border border-border rounded-2xl shadow-sm p-6 sm:p-8">
+  <div className="rounded-2xl border border-[#262E40] bg-[#1C2230] p-6 shadow-sm sm:p-8">
     <div className="flex items-start gap-3 mb-6">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-accent/10">
         {icon}
@@ -205,6 +209,7 @@ export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
   const toast = useToast();
+  const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
   const updateProfileStore = useAuthStore((state) => state.updateProfile);
   const logoutAsync = useAuthStore((state) => state.logoutAsync);
@@ -219,7 +224,7 @@ export const SettingsPage: React.FC = () => {
   const [isEmailEditing, setIsEmailEditing] = useState(false);
   const [isVerifyingEmail, setIsVerifyingEmail] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<string>(() => {
-    return localStorage.getItem("cinematique_profile_last_updated") || "Today at 14:32";
+    return localStorage.getItem("cinematique_profile_last_updated") || "Not updated yet";
   });
   const [avatar, setAvatar] = useState<string | undefined>(
     normalizeAvatar(user?.avatar),
@@ -263,7 +268,7 @@ export const SettingsPage: React.FC = () => {
   const [dangerStep, setDangerStep] = useState<DangerStep>("confirm");
   const [deleteConfirmEmail, setDeleteConfirmEmail] = useState("");
 
-  const userEmail = user?.email || "admin@cinematique.com";
+  const userEmail = user?.email ?? "";
 
   useEffect(() => {
     setAvatarError(false);
@@ -383,6 +388,7 @@ export const SettingsPage: React.FC = () => {
 
     setSavingProfile(true);
     try {
+      let savedToServer = true;
       try {
         const updated = await settingsService.updateProfile(user.id, {
           username: user.username,
@@ -393,6 +399,7 @@ export const SettingsPage: React.FC = () => {
         });
         updateProfileStore(updated.name ?? name.trim(), updated.email, avatar);
       } catch {
+        savedToServer = false;
         updateProfileStore(name.trim(), email.trim(), avatar);
       }
 
@@ -408,7 +415,11 @@ export const SettingsPage: React.FC = () => {
       localStorage.setItem("cinematique_profile_last_updated", nowFormatted);
 
       setIsEmailEditing(false);
-      toast.success("Profile updated successfully");
+      if (savedToServer) {
+        toast.success("Profile updated successfully");
+      } else {
+        toast.info("Saved on this device only — the server did not accept the update.");
+      }
     } catch (error) {
       toast.error(getApiErrorMessage(error, "profile"));
     } finally {
@@ -421,13 +432,6 @@ export const SettingsPage: React.FC = () => {
 
     if (!currentPassword) {
       errors.current = "Current password is required";
-    } else if (
-      currentPassword !== "admin123" &&
-      currentPassword !== "password" &&
-      currentPassword !== "admin"
-    ) {
-      // Mock validation rule: check against demo password
-      errors.current = "Incorrect current password. (Demo: try 'admin123')";
     }
 
     if (!newPassword) {
@@ -524,55 +528,208 @@ export const SettingsPage: React.FC = () => {
 
   const tabs: { id: SettingsTab; label: string; icon: React.ReactNode }[] = [
     { id: "profile", label: "Profile", icon: <User className="h-4 w-4" /> },
-    {
-      id: "preferences",
-      label: "Preferences",
-      icon: <Settings2 className="h-4 w-4" />,
-    },
-    {
-      id: "danger",
-      label: "Danger Zone",
-      icon: <AlertTriangle className="h-4 w-4" />,
-    },
+    { id: "security", label: "Security", icon: <Shield className="h-4 w-4" /> },
+    { id: "preferences", label: "Preferences", icon: <Settings2 className="h-4 w-4" /> },
+    { id: "danger", label: "Danger Zone", icon: <AlertTriangle className="h-4 w-4" /> },
   ];
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const index = tabs.findIndex((tab) => tab.id === activeTab);
+    const last = tabs.length - 1;
+    const next =
+      event.key === "Home" ? 0
+      : event.key === "End" ? last
+      : event.key === "ArrowRight" ? (index >= last ? 0 : index + 1)
+      : index <= 0 ? last : index - 1;
+    setActiveTab(tabs[next].id);
+    document.getElementById(`settings-tab-${tabs[next].id}`)?.focus();
+  };
+
+  const role = normalizeUserRole(user?.role);
+  const roleLabel = t(`admin.role.${role}`, role);
 
   return (
     <div className="space-y-6 pb-12">
-      <div>
-        <h1 className="text-xl font-bold text-foreground tracking-wide">
-          Settings
-        </h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Manage your profile, security credentials, preferences, and account.
-        </p>
-      </div>
+      <AdminPageHeader description="Manage your profile, security credentials, preferences, and account." />
 
-      {/* Tabs */}
-      <div className="flex items-center gap-1 border-b border-border">
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors",
-                active
-                  ? "text-[#E50914] border-[#E50914]"
-                  : "text-muted-foreground border-transparent hover:text-foreground",
-              )}
+      <div className="grid items-start gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
+        {/* Identity card */}
+        <aside className="overflow-hidden rounded-2xl border border-[#262E40] bg-[#1C2230] xl:sticky xl:top-0">
+          <div className="h-24 bg-gradient-to-br from-[#E50914]/45 via-[#E50914]/10 to-transparent" aria-hidden="true" />
+          <div className="-mt-14 flex flex-col items-center px-6 pb-6 text-center">
+            <div className="group relative">
+              <div className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-[#1C2230] bg-[#121722] shadow-xl shadow-black/40 ring-2 ring-[#E50914]/40">
+                <img
+                  src={avatarError ? DEFAULT_AVATAR_URL : getAvatarSrc(avatar)}
+                  onError={() => setAvatarError(true)}
+                  alt="Profile picture"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                {avatarBusy && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                    <Loader2 className="h-7 w-7 animate-spin text-white" aria-hidden="true" />
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={avatarBusy}
+                title="Change profile picture"
+                aria-label="Change profile picture"
+                className="absolute bottom-1 right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-[#1C2230] bg-[#E50914] text-white shadow-lg transition-colors hover:bg-[#B20710] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-4 max-w-full truncate font-heading-display text-lg font-extrabold text-white">
+              {user?.name ?? user?.username ?? "Administrator"}
+            </p>
+            {user?.email && <p className="max-w-full truncate text-xs text-[#A0A7B4]">{user.email}</p>}
+            <span className="mt-2 inline-flex items-center gap-1 rounded-md border border-[#E50914]/30 bg-[#E50914]/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#ffb4aa]">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              {roleLabel}
+            </span>
+
+            <div className="mt-5 flex w-full flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={avatarBusy}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E50914] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#B20710] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                Upload
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowUrlInput((v) => !v)}
+                aria-expanded={showUrlInput}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#262E40] bg-[#121722] px-3 py-2 text-xs font-semibold text-[#e2e2e9] transition-colors hover:bg-[#232A3B]"
+              >
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                {showUrlInput ? "Hide URL" : "Image URL"}
+              </button>
+              <button
+                type="button"
+                onClick={handleRemoveAvatar}
+                disabled={avatarBusy || !avatar}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-500/25 px-3 py-2 text-xs font-semibold text-rose-400 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Remove
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarFile}
+              />
+            </div>
+
+            {showUrlInput && (
+              <div className="mt-3 flex w-full items-center gap-2">
+                <input
+                  type="url"
+                  aria-label="Image URL"
+                  placeholder="https://example.com/avatar.jpg"
+                  value={imageUrlInput}
+                  onChange={(e) => {
+                    setImageUrlInput(e.target.value);
+                    setAvatarValidationError(null);
+                  }}
+                  className="min-w-0 flex-1 rounded-lg border border-[#262E40] bg-[#0B0D12] px-3 py-2 text-xs text-white outline-none placeholder:text-[#64748B] focus:border-[#E50914]"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyImageUrl}
+                  className="shrink-0 cursor-pointer rounded-lg bg-[#E50914] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#B20710]"
+                >
+                  Apply
+                </button>
+              </div>
+            )}
+
+            <p
+              className="mt-3 text-[11px] text-[#64748B]"
+              title="Profile pictures are cached in this browser and won't sync to other browsers or devices."
             >
-              {tab.icon}
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+              PNG or JPG, up to 2 MB · stored on this device
+            </p>
+
+            {avatarValidationError && (
+              <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs font-medium text-rose-400">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {avatarValidationError}
+              </p>
+            )}
+          </div>
+
+          <dl className="divide-y divide-[#262E40] border-t border-[#262E40] text-xs">
+            <div className="flex items-center justify-between gap-3 px-6 py-3">
+              <dt className="text-[#64748B]">Username</dt>
+              <dd className="truncate font-semibold text-white">{user?.username ?? "—"}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 px-6 py-3">
+              <dt className="text-[#64748B]">Account ID</dt>
+              <dd className="font-mono font-semibold text-white">{user ? `#${user.id}` : "—"}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 px-6 py-3">
+              <dt className="text-[#64748B]">Language</dt>
+              <dd className="font-semibold text-white">
+                {LANGUAGE_OPTIONS.find((option) => option.value === settingsStore.language)?.label ?? settingsStore.language}
+              </dd>
+            </div>
+          </dl>
+        </aside>
+
+        <div className="min-w-0 space-y-6">
+          {/* Tabs */}
+          <div
+            role="tablist"
+            aria-label="Settings sections"
+            onKeyDown={handleTabKeyDown}
+            className="flex items-center gap-1 overflow-x-auto border-b border-[#262E40] [scrollbar-width:none]"
+          >
+            {tabs.map((tab) => {
+              const active = activeTab === tab.id;
+              const danger = tab.id === "danger";
+              return (
+                <button
+                  key={tab.id}
+                  id={`settings-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls="settings-panel"
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "-mb-px flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors focus:outline-none focus-visible:bg-[#1C2230]",
+                    active
+                      ? danger
+                        ? "border-rose-500 text-rose-400"
+                        : "border-[#E50914] text-[#E50914]"
+                      : "border-transparent text-[#94A3B8] hover:text-white",
+                  )}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
+          role="tabpanel"
+          id="settings-panel"
+          aria-labelledby={`settings-tab-${activeTab}`}
           initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
@@ -584,7 +741,7 @@ export const SettingsPage: React.FC = () => {
               {/* Profile Information */}
               <SectionCard
                 title="Profile Information"
-                description="Update your display name, email address and profile picture."
+                description="Update your display name and email address."
                 subtitleExtra={
                   <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-1">
                     <Clock className="w-3 h-3 text-muted-foreground/80" />
@@ -607,139 +764,6 @@ export const SettingsPage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="space-y-8">
-                    {/* Avatar Upload */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                      <div className="relative shrink-0 group">
-                        <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-[#E50914]/30 bg-muted shadow-sm">
-                          <img
-                            src={
-                              avatarError
-                                ? DEFAULT_AVATAR_URL
-                                : getAvatarSrc(avatar)
-                            }
-                            onError={() => setAvatarError(true)}
-                            alt="Profile preview"
-                            className="h-full w-full rounded-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
-                          {avatarBusy && (
-                            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40">
-                              <Loader2
-                                className="h-7 w-7 animate-spin text-white"
-                                aria-hidden="true"
-                              />
-                            </div>
-                          )}
-                          {!avatarBusy && (
-                            <button
-                              type="button"
-                              onClick={() => fileInputRef.current?.click()}
-                              title="Change profile picture"
-                              className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                            >
-                              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-900 shadow">
-                                <Camera
-                                  className="h-3 w-3"
-                                  aria-hidden="true"
-                                />
-                                Change
-                              </span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex flex-col items-start gap-2.5">
-                        <p className="text-sm font-bold text-foreground">
-                          {user?.name ?? user?.username ?? "Administrator"}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate max-w-[240px]">
-                          {user?.email}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={avatarBusy}
-                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#E50914] text-white hover:bg-[#ff1f2d] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                          >
-                            <Camera
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                            Upload New
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setShowUrlInput((v) => !v)}
-                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-border bg-muted/60 text-foreground hover:bg-muted transition-colors cursor-pointer"
-                          >
-                            <Globe className="h-3.5 w-3.5" />
-                            {showUrlInput ? "Hide URL" : "Image URL"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleRemoveAvatar}
-                            disabled={avatarBusy || !avatar}
-                            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-rose-500/25 text-rose-400 hover:bg-rose-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Remove
-                          </button>
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={handleAvatarFile}
-                          />
-                        </div>
-
-                        {showUrlInput && (
-                          <div className="flex items-center gap-2 w-full max-w-md pt-1">
-                            <input
-                              type="url"
-                              placeholder="https://example.com/avatar.jpg"
-                              value={imageUrlInput}
-                              onChange={(e) => {
-                                setImageUrlInput(e.target.value);
-                                setAvatarValidationError(null);
-                              }}
-                              className="flex-1 bg-muted/60 text-foreground text-xs rounded-lg border border-border px-3 py-2 outline-none focus:border-[#E50914]"
-                            />
-                            <button
-                              type="button"
-                              onClick={handleApplyImageUrl}
-                              className="px-3 py-2 text-xs font-bold rounded-lg bg-[#E50914] text-white hover:bg-[#ff1f2d] transition-colors cursor-pointer shrink-0"
-                            >
-                              Apply
-                            </button>
-                          </div>
-                        )}
-
-                        {/* Stored on this device with Tooltip */}
-                        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                          <span>PNG or JPG, up to 2 MB.</span>
-                          <span className="relative group inline-flex items-center gap-1 cursor-help underline decoration-dotted underline-offset-2">
-                            <span>Stored on this device</span>
-                            <Info className="w-3.5 h-3.5 text-muted-foreground hover:text-foreground" />
-                            {/* Hover tooltip */}
-                            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block w-60 p-2.5 rounded-lg bg-popover border border-border shadow-2xl text-[11px] leading-relaxed text-foreground font-normal z-30 pointer-events-none">
-                              Profile avatar images are cached in your local
-                              browser storage and won&apos;t automatically sync
-                              across other browsers or devices.
-                            </span>
-                          </span>
-                        </div>
-
-                        {/* Avatar validation error message */}
-                        {avatarValidationError && (
-                          <div className="flex items-center gap-1.5 text-xs text-rose-400 font-medium">
-                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                            {avatarValidationError}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
                     {/* Inputs: Display Name & Email */}
                     <div className="grid gap-5 sm:grid-cols-2">
                       <Input
@@ -882,6 +906,11 @@ export const SettingsPage: React.FC = () => {
                   </div>
                 )}
               </SectionCard>
+            </>
+          )}
+
+          {activeTab === "security" && (
+            <>
 
               {/* Security Card */}
               <SectionCard
@@ -900,7 +929,7 @@ export const SettingsPage: React.FC = () => {
                     <div>
                       <PasswordField
                         label="Current Password"
-                        placeholder="Enter current password (try 'admin123')"
+                        placeholder="Enter your current password"
                         value={currentPassword}
                         onChange={(event) => {
                           setCurrentPassword(event.target.value);
@@ -1515,6 +1544,8 @@ export const SettingsPage: React.FC = () => {
           )}
         </motion.div>
       </AnimatePresence>
+        </div>
+      </div>
 
       {/* 13. Sticky Save Changes Bar (Appears when hasUnsavedChanges is true) */}
       <AnimatePresence>

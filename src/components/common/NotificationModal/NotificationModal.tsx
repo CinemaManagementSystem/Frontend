@@ -70,7 +70,7 @@ export function NotificationModal({
             transition={{ duration: 0.16 }}
             role="dialog"
             aria-label="Notifications"
-            className="absolute right-0 top-[calc(100%+0.75rem)] z-[80] w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/15 bg-black/95 p-5 text-white shadow-2xl backdrop-blur-xl"
+            className="absolute right-0 top-[calc(100%+0.75rem)] z-[80] w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#303847] bg-[#1e1f25]/95 p-5 text-[#e2e2e9] shadow-2xl backdrop-blur-xl"
           >
             <div className="flex items-center justify-between gap-4">
               <h3 className="text-xl font-black tracking-tight">Notifications</h3>

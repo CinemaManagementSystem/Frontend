@@ -96,7 +96,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
     }
   };
 
-  const heightClass = size === 'lg' ? 'h-12' : 'h-10';
+  const heightClass = size === 'lg' ? 'h-12' : 'h-9';
 
   return (
     <div ref={containerRef} className="relative">
@@ -130,7 +130,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="absolute left-0 right-0 top-full z-50 mt-2 origin-top overflow-hidden rounded-2xl border border-white/10 bg-black/95 backdrop-blur-xl p-2 text-white shadow-2xl dark:shadow-black/50"
+            className="absolute left-0 right-0 top-full z-50 mt-2 w-72 origin-top overflow-hidden rounded-2xl border border-[#303847] bg-[#1e1f25]/95 backdrop-blur-xl p-2 text-[#e2e2e9] shadow-2xl"
           >
             {suggestions.length > 0 && (
               <ul className="max-h-[360px] overflow-y-auto">

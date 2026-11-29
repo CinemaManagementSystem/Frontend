@@ -46,22 +46,33 @@ const columns: CrudColumn<User>[] = [
   {
     key: 'id',
     header: 'ID',
-    render: (row) => <span className="font-mono text-xs font-semibold text-foreground">#{row.id}</span>,
+    render: (row) => <span className="font-mono text-xs font-semibold tabular-numeric text-white">#{row.id}</span>,
   },
   {
     key: 'username',
     header: 'User',
-    render: (row) => (
-      <div>
-        <h4 className="font-bold text-foreground text-sm">{row.username}</h4>
-        <p className="text-[11px] text-muted-foreground">{row.name && row.name !== row.username ? row.name : row.email}</p>
-      </div>
-    ),
+    render: (row) => {
+      const displayName = row.name || row.username || row.email || '?';
+      const initials = displayName.trim().slice(0, 2).toUpperCase();
+      return (
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#262E40] bg-[#151922] text-xs font-bold text-[#F5B942]">
+            {initials}
+          </div>
+          <div className="min-w-0">
+            <h4 className="truncate text-sm font-bold text-white">{row.username}</h4>
+            <p className="truncate text-[11px] text-[#A0A7B4]">
+              {row.name && row.name !== row.username ? row.name : row.email}
+            </p>
+          </div>
+        </div>
+      );
+    },
   },
   {
     key: 'email',
     header: 'Email',
-    render: (row) => <span className="text-muted-foreground text-xs font-mono">{row.email}</span>,
+    render: (row) => <span className="font-mono text-xs text-[#A0A7B4]">{row.email}</span>,
   },
   {
     key: 'role',
@@ -110,25 +121,25 @@ export const UsersPage: React.FC = () => {
       label: 'Total Registered Users',
       value: users.length,
       icon: Users,
-      tone: 'border-border bg-muted text-foreground',
+      tone: 'border-[#262E40] bg-[#151922] text-white',
     },
     {
       label: 'Active Accounts',
       value: users.filter((u) => u.status !== 'DISABLED').length,
       icon: CheckCircle2,
-      tone: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
+      tone: 'border-[#22C55E]/25 bg-[#22C55E]/15 text-[#4ae176]',
     },
     {
       label: 'Staff & Administrators',
       value: users.filter((u) => u.role.includes('ADMIN') || u.role.includes('STAFF')).length,
       icon: ShieldCheck,
-      tone: 'border-sky-500/20 bg-sky-500/10 text-sky-400',
+      tone: 'border-[#F5B942]/25 bg-[#F5B942]/15 text-[#F5B942]',
     },
     {
       label: 'Disabled Accounts',
       value: users.filter((u) => u.status === 'DISABLED').length,
       icon: UserX,
-      tone: 'border-amber-500/20 bg-amber-500/10 text-amber-400',
+      tone: 'border-[#EF4444]/25 bg-[#EF4444]/15 text-[#ffb4ab]',
     },
   ];
 

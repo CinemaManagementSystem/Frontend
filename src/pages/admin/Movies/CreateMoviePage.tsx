@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { AdminFormField, adminInputClass, adminTextareaClass } from '@/components/admin/Form/AdminFormField';
 import { AdminSectionCard } from '@/components/admin/Form/AdminSectionCard';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { useMovieAdminStore } from '@/store/movieAdminStore';
 import { useCategoryStore } from '@/store/categoryStore';
 import { getApiErrorMessage } from '@/services/apiClient';
@@ -210,46 +211,23 @@ export const CreateMoviePage: React.FC = () => {
   };
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* ─── PAGE HEADER & BREADCRUMBS ─────────────────────────────── */}
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-xs font-semibold">
-            <Link
-              to="/admin/movies"
-              className={`text-zinc-400 transition hover:text-white ${focusClass}`}
-            >
-              Movies
-            </Link>
-            <span className="text-zinc-600">/</span>
-            <span className="text-[#ff3341]">Add New Movie</span>
-          </nav>
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E50914]/15 text-[#ff3341] ring-1 ring-[#E50914]/30 shadow-lg shadow-red-500/10">
-              <Clapperboard className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ff3341]">Movie Catalog</p>
-              <h1 className="mt-0.5 text-2xl font-black tracking-tight text-white sm:text-3xl">
-                Add New Movie
-              </h1>
+    <div className="space-y-6">
+      <AdminPageHeader
+        description="Add the title, poster, schedule and categories so the movie is ready for showtimes."
+        actions={
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#262E40] bg-[#1C2230] px-4 py-2 text-xs font-semibold text-[#A0A7B4]">
+            <Sparkles className="h-4 w-4 text-[#E50914]" aria-hidden="true" />
+            <span>Catalog Readiness:</span>
+            <span className="font-bold tabular-nums text-white">{readiness.percent}%</span>
+            <div className="h-2 w-16 overflow-hidden rounded-full bg-[#0B0D12]" aria-hidden="true">
+              <div
+                className="h-full bg-gradient-to-r from-red-600 to-[#ff3341] transition-all duration-500"
+                style={{ width: `${readiness.percent}%` }}
+              />
             </div>
           </div>
-        </div>
-
-        {/* Catalog Progress Pill */}
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-zinc-300 backdrop-blur-md">
-          <Sparkles className="h-4 w-4 text-[#ff3341]" aria-hidden="true" />
-          <span>Catalog Readiness:</span>
-          <span className="font-bold text-white">{readiness.percent}%</span>
-          <div className="h-2 w-16 overflow-hidden rounded-full bg-zinc-800">
-            <div
-              className="h-full bg-gradient-to-r from-red-600 to-[#ff3341] transition-all duration-500"
-              style={{ width: `${readiness.percent}%` }}
-            />
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* ─── CREATE MOVIE FORM ─────────────────────────────────────── */}
       <motion.form
@@ -718,7 +696,7 @@ export const CreateMoviePage: React.FC = () => {
           </div>
         </aside>
       </motion.form>
-    </main>
+    </div>
   );
 };
 

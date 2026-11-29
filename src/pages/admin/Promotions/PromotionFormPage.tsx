@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, LoaderCircle, Save, Sparkles } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, LoaderCircle, Save, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { Spinner } from '@/components/ui/Spinner/Spinner';
 import { getApiErrorMessage } from '@/services/apiClient';
 import { promotionApi } from '@/services/promotionApi';
@@ -137,31 +138,18 @@ export function PromotionFormPage() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <Link
-            to="/admin/promotions"
-            onClick={(event) => {
-              if (!confirmLeave()) event.preventDefault();
-            }}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to promotions
-          </Link>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#E50914]">
-            {editing ? 'Edit campaign' : 'New campaign'}
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">{editing ? 'Edit promotion' : 'Create promotion'}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Configure the discount, eligibility window, and scope. Server validation still runs when you save.
-          </p>
-        </div>
-        <Button type="submit" variant="primary" size="md" disabled={saving} className="w-full sm:w-auto">
-          {saving ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          {saving ? 'Saving...' : 'Save promotion'}
-        </Button>
-      </section>
+      <AdminPageHeader
+        description="Configure the discount, eligibility window, and scope. Server validation still runs when you save."
+        onBack={(event) => {
+          if (!confirmLeave()) event.preventDefault();
+        }}
+        actions={
+          <Button type="submit" variant="primary" size="md" disabled={saving} className="w-full bg-[#E50914] hover:bg-[#B20710] sm:w-auto">
+            {saving ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            {saving ? 'Saving...' : 'Save promotion'}
+          </Button>
+        }
+      />
 
       {formError && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-300">{formError}</p>}
 

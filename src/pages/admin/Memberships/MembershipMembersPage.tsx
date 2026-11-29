@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarPlus, CheckCircle2, Crown, DollarSign, LoaderCircle, Search, Users, X, XCircle } from 'lucide-react';
+import { CalendarPlus, CheckCircle2, DollarSign, LoaderCircle, Search, Users, X, XCircle } from 'lucide-react';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge/Badge';
 import { Button } from '@/components/ui/Button/Button';
 import { membershipService } from '@/services/membershipService';
@@ -74,17 +75,7 @@ export function MembershipMembersPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-[#E50914]">
-            <Crown className="h-4 w-4" /> Membership Management
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">Members</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Manage subscriber accounts, renewals, plan extensions, and memberships.
-          </p>
-        </div>
-      </section>
+      <AdminPageHeader description="Manage subscriber accounts, renewals, plan extensions, and memberships." />
 
       {/* KPI Stats Cards */}
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

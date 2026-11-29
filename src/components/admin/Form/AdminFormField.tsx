@@ -58,7 +58,7 @@ export function AdminFormField({
 }
 
 export const adminInputClass =
-  'h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white outline-none transition placeholder:text-zinc-500 hover:border-white/20 focus:border-white/40 focus:ring-4 focus:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-rose-500/70 aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/20';
+  'h-11 w-full rounded-xl border border-[#262E40] bg-[#0B0D12] px-3.5 text-sm text-white outline-none transition placeholder:text-[#64748B] hover:border-[#334155] focus:border-[#E50914] focus:ring-4 focus:ring-[#E50914]/15 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-rose-500/70 aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/20';
 
 export const adminTextareaClass =
-  'min-h-32 w-full resize-y rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-zinc-500 hover:border-white/20 focus:border-white/40 focus:ring-4 focus:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-rose-500/70 aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/20';
+  'min-h-32 w-full resize-y rounded-xl border border-[#262E40] bg-[#0B0D12] px-3.5 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-[#64748B] hover:border-[#334155] focus:border-[#E50914] focus:ring-4 focus:ring-[#E50914]/15 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-rose-500/70 aria-[invalid=true]:focus:border-rose-500 aria-[invalid=true]:focus:ring-rose-500/20';

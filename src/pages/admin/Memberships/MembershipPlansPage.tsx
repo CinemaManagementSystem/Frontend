@@ -1,7 +1,8 @@
 import { FormEvent, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, ChevronRight, Crown, DollarSign, LoaderCircle, Plus, Save, Trash2, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Crown, DollarSign, LoaderCircle, Plus, Save, Trash2, X, XCircle } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { AlertDialog } from '@/components/ui/Alert/AlertDialog';
 import { Badge } from '@/components/ui/Badge/Badge';
 import { useToast } from '@/components/ui/Toast/Toast';
@@ -533,26 +534,19 @@ export function MembershipPlansPage() {
   );
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[.18em]">
-            <span className="flex items-center gap-2 text-[#E50914]">
-              <Crown className="h-4 w-4" /> Membership
-            </span>
-            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-            <span aria-current="page" className="text-muted-foreground">Plans</span>
-          </nav>
-          <h1 className="mt-2 text-2xl font-black text-foreground">Membership plans</h1>
-        </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#E50914] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#ff1f2d]"
-        >
-          <Plus className="h-4 w-4" /> New plan
-        </button>
-      </div>
+    <div className="space-y-6">
+      <AdminPageHeader
+        description="Create and price membership tiers, and choose the benefits each tier includes."
+        actions={
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#E50914] px-4 text-sm font-bold text-white shadow-lg shadow-[#E50914]/20 transition-colors hover:bg-[#B20710] sm:w-auto"
+          >
+            <Plus className="h-4 w-4" /> New plan
+          </button>
+        }
+      />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-xl border border-border bg-card p-4">

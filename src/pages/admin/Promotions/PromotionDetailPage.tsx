@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Edit2, Pause, Play, RefreshCw, TicketPercent } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, Edit2, Pause, Play, RefreshCw, TicketPercent } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { Spinner } from '@/components/ui/Spinner/Spinner';
 import { ConfirmDialog, DiscountLabel, MoneyText, StatusBadge, UsageProgress } from '@/components/promotions';
 import { getApiErrorMessage } from '@/services/apiClient';
@@ -115,29 +116,23 @@ export function PromotionDetailPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <Link to="/admin/promotions" className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            Back to promotions
-          </Link>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-foreground">{promotion.name}</h1>
-            <StatusBadge status={promotion.status} />
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">{promotion.code || 'Automatic promotion'} | {formatDateRange(promotion.startAt, promotion.endAt)}</p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button type="button" variant="outline" size="md" onClick={() => navigate(`/admin/promotions/${promotion.id}/edit`)}>
-            <Edit2 className="mr-2 h-4 w-4" />
-            Edit
-          </Button>
-          <Button type="button" variant="primary" size="md" disabled={promotion.status === 'EXPIRED'} onClick={requestStatusChange}>
-            {promotion.status === 'ACTIVE' ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
-            {promotion.status === 'ACTIVE' ? 'Pause' : 'Activate'}
-          </Button>
-        </div>
-      </section>
+      <AdminPageHeader
+        title={promotion.name}
+        badge={<StatusBadge status={promotion.status} />}
+        description={`${promotion.code || 'Automatic promotion'} · ${formatDateRange(promotion.startAt, promotion.endAt)}`}
+        actions={
+          <>
+            <Button type="button" variant="outline" size="md" onClick={() => navigate(`/admin/promotions/${promotion.id}/edit`)} className="border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B]">
+              <Edit2 className="mr-2 h-4 w-4" />
+              Edit
+            </Button>
+            <Button type="button" variant="primary" size="md" disabled={promotion.status === 'EXPIRED'} onClick={requestStatusChange} className="bg-[#E50914] hover:bg-[#B20710]">
+              {promotion.status === 'ACTIVE' ? <Pause className="mr-2 h-4 w-4" /> : <Play className="mr-2 h-4 w-4" />}
+              {promotion.status === 'ACTIVE' ? 'Pause' : 'Activate'}
+            </Button>
+          </>
+        }
+      />
 
       {error && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-300">{error}</p>}
 

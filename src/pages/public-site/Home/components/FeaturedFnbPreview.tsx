@@ -116,23 +116,26 @@ export const FeaturedFnbPreview: React.FC<FeaturedFnbPreviewProps> = ({
 
   return (
     <section className={cn('py-10', className)} aria-label={t.home.popularFnb}>
-      {/* Section Header: small red uppercase label + white bold heading */}
+      {/* Section Header: Obsidian Cinema eyebrow + bold heading */}
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E50914]">
-            {t.fnb.concessions} &amp; SNACKS
-          </p>
-          <h2 className="mt-1 text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+          <div className="mb-1 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#f9bc45]" />
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f9bc45]">
+              {t.fnb.concessions} &amp; LOUNGE BAR
+            </p>
+          </div>
+          <h2 className="font-heading-display text-2xl font-extrabold tracking-tight text-[#e2e2e9] sm:text-3xl uppercase">
             {t.home.popularFnb}
           </h2>
         </div>
         <button
           type="button"
           onClick={() => navigate('/fnb')}
-          className="inline-flex items-center gap-2 self-start rounded-full border border-border px-5 py-2.5 text-xs font-bold text-muted-foreground transition hover:border-[#E50914] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
+          className="inline-flex items-center gap-2 self-start rounded-lg border border-[#303847] bg-[#1a1b21] px-4 py-2 text-xs font-semibold text-[#e2e2e9] transition hover:border-[#f9bc45]/60 hover:bg-[#282a2f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
         >
           <span>{t.home.viewAllFnb}</span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4 text-[#f9bc45]" />
         </button>
       </div>
 
@@ -171,7 +174,7 @@ export const FeaturedFnbPreview: React.FC<FeaturedFnbPreviewProps> = ({
                   navigate(`/fnb?item=${item.id}`);
                 }
               }}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-card transition-all duration-300 hover:-translate-y-1.5 hover:border-[#E50914]/50 hover:shadow-2xl hover:shadow-black/70 cursor-pointer"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#303847]/80 bg-[#1a1b21] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#f9bc45]/50 hover:shadow-[0_16px_40px_rgba(0,0,0,0.65)] cursor-pointer"
             >
               {/* Image Container with warm tone filter */}
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
@@ -216,12 +219,12 @@ export const FeaturedFnbPreview: React.FC<FeaturedFnbPreviewProps> = ({
                   </p>
                 </div>
 
-                {/* Price text in bold white, distinct from red headings */}
-                <div className="mt-2 flex items-center justify-between pt-2 border-t border-white/5">
-                  <span className="text-base font-bold text-white tracking-tight">
+                {/* Price text in tabular-numeric gold/white */}
+                <div className="mt-2 flex items-center justify-between border-t border-[#303847]/60 pt-2">
+                  <span className="tabular-numeric text-base font-bold text-[#f9bc45] tracking-tight">
                     {formatCurrency(item.price)}
                   </span>
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-[11px] font-medium text-[#94a3b8]">
                     In Cinema Pickup
                   </span>
                 </div>

@@ -6,14 +6,20 @@ import {
   ArrowLeft,
   ArrowRight,
   Banknote,
+  Calendar,
   Check,
   CheckCircle2,
+  ChevronRight,
   Clock3,
   Coffee,
   Cookie,
   Copy,
+  CreditCard,
+  Crown,
   Download,
   GlassWater,
+  Headphones,
+  Heart,
   Home as HomeIcon,
   LoaderCircle,
   Minus,
@@ -23,6 +29,8 @@ import {
   ShieldCheck,
   Ticket,
   Utensils,
+  Video,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useMovieStore } from '@/store/movieStore';
@@ -99,10 +107,10 @@ const PAYMENT_METHODS: { id: BookingPaymentMethod; name: string; description: st
 ];
 
 const PRIMARY_CTA =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-[#E50914] px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-[#E50914]/30 transition-colors hover:bg-[#ff1f2d] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-[#E50914] px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#fff7f6] shadow-[0_0_24px_-4px_rgba(229,9,20,0.5)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:px-6';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-[#E50914] focus:outline-none focus:ring-2 focus:ring-[#E50914]/20';
+  'w-full rounded-xl border border-[#303847] bg-[#0c0e13] px-4 py-3 text-sm text-[#e2e2e9] placeholder:text-[#94a3b8] focus:border-[#E50914] focus:outline-none focus:ring-2 focus:ring-[#E50914]/20';
 
 function parsePositiveId(value: string | null | undefined): number | null {
   const parsed = Number(value);
@@ -598,92 +606,71 @@ const BookingFlow: React.FC = () => {
   };
 
   const renderStepper = () => (
-    <nav className="overflow-x-auto pb-2 scrollbar-none" aria-label="Booking progress">
-      <div className="flex min-w-[560px] items-start justify-between gap-2">
-        {FLOW_STEPS.map((flowStep, index) => {
-          const isActive = index === stepIndex;
-          const isComplete = index < stepIndex;
-          const canNavigate = index <= maxStepIndex && step !== 'confirmation';
-          return (
-            <React.Fragment key={flowStep.id}>
-              <button
-                type="button"
-                onClick={() => goToStep(flowStep.id)}
-                disabled={step === 'confirmation' || isActive || !canNavigate}
-                aria-current={isActive ? 'step' : undefined}
-                className={`group flex min-h-[4.5rem] shrink-0 flex-col items-center justify-start gap-2 rounded-xl border px-3 py-2 text-center transition-all disabled:cursor-default ${
-                  isActive ? 'border-[#E50914] bg-[#E50914]/10' : 'border-border bg-card hover:border-[#E50914]/40'
+    <nav className="flex items-center gap-1.5 overflow-x-auto rounded-xl border border-[#303847]/70 bg-[#1a1b21] p-1.5 scrollbar-none" aria-label="Booking progress">
+      {FLOW_STEPS.map((flowStep, index) => {
+        const isActive = index === stepIndex;
+        const isComplete = index < stepIndex;
+        const canNavigate = index <= maxStepIndex && step !== 'confirmation';
+        return (
+          <React.Fragment key={flowStep.id}>
+            <button
+              type="button"
+              onClick={() => goToStep(flowStep.id)}
+              disabled={step === 'confirmation' || isActive || !canNavigate}
+              aria-current={isActive ? 'step' : undefined}
+              className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all disabled:cursor-default ${
+                isActive
+                  ? 'bg-[#E50914] text-[#fff7f6] shadow-[0_0_16px_rgba(229,9,20,0.45)]'
+                  : isComplete
+                    ? 'bg-[#282a2f] text-[#e2e2e9] hover:bg-[#33353a]'
+                    : 'text-[#94a3b8] hover:text-[#e2e2e9]'
+              }`}
+            >
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                  isActive
+                    ? 'bg-white/20 text-white'
+                    : isComplete
+                      ? 'bg-[#f9bc45] text-[#422d00]'
+                      : 'bg-[#33353a] text-[#e2e2e9]'
                 }`}
               >
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-black transition-all ${
-                    isComplete || isActive
-                      ? 'bg-[#E50914] text-white shadow-lg shadow-[#E50914]/30'
-                      : 'bg-muted text-muted-foreground'
-                  }`}
-                >
-                  {isComplete ? <Check className="h-4 w-4" aria-hidden="true" /> : index + 1}
-                </span>
-                <span
-                  className={`whitespace-nowrap text-[11px] font-bold ${
-                    isActive ? 'text-[#E50914]' : 'text-muted-foreground'
-                  }`}
-                >
-                  {flowStep.label}
-                </span>
-              </button>
-              {index < FLOW_STEPS.length - 1 && (
-                <div className={`mt-4 h-px flex-1 ${index < stepIndex ? 'bg-[#E50914]' : 'bg-border'}`} aria-hidden="true" />
-              )}
-            </React.Fragment>
-          );
-        })}
-      </div>
+                {isComplete ? <Check className="h-3 w-3" aria-hidden="true" /> : index + 1}
+              </span>
+              <span className="whitespace-nowrap">{flowStep.label}</span>
+            </button>
+            {index < FLOW_STEPS.length - 1 && (
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#94a3b8]/60" aria-hidden="true" />
+            )}
+          </React.Fragment>
+        );
+      })}
     </nav>
   );
 
   const renderStepHeader = () => (
-    <div className="mb-8 space-y-4">
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <button
-            type="button"
-            onClick={() => navigate(movie ? `/movies/${movie.id}` : '/movies')}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-muted text-foreground transition-colors hover:bg-secondary"
-            aria-label="Back to movie"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <div className="text-center">
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#E50914]">Cinematique</p>
-            <h2 className="text-lg font-black uppercase text-foreground">Booking</h2>
+    <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#303847]/60 pb-6 lg:flex-row lg:items-center">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => navigate(movie ? `/movies/${movie.id}` : '/movies')}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#303847] bg-[#1e1f25] text-[#94a3b8] transition-colors hover:bg-[#282a2f] hover:text-[#e2e2e9]"
+          aria-label="Back to movie"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#f9bc45]">
+            <span>{showtime?.cinemaName || 'CineBook'}</span>
+            <span>/</span>
+            <span>{showtime?.hallName || 'Hall 1'}</span>
+            <span>/</span>
+            <span>{showtime?.format || 'IMAX Laser'}</span>
           </div>
-          <div className="flex items-center gap-1.5 rounded-full border border-[#E50914]/30 bg-[#E50914]/10 px-3 py-2 text-[11px] font-black text-[#E50914]">
-            <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-            {showtime?.time || '15:00'}
-          </div>
-        </div>
-        <div className="grid gap-3 px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
-          <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Step {stepIndex + 1} of {FLOW_STEPS.length}
-            </p>
-            <h1 className="mt-1 truncate text-2xl font-black uppercase text-foreground sm:text-3xl">
-              {currentFlowStep.title}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground">{currentFlowStep.description}</p>
-          </div>
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 p-2">
-            <img src={movie?.posterUrl} alt={movie?.title || 'Movie poster'} className="h-14 w-10 rounded-lg object-cover" />
-            <div className="min-w-0 pr-2">
-              <p className="max-w-52 truncate text-xs font-black uppercase text-foreground">
-                {movie?.title || 'Selected movie'}
-              </p>
-              <p className="mt-1 max-w-52 truncate text-[11px] text-muted-foreground">
-                {showtime?.cinemaName || 'Cinematique'} · {showtime?.format || 'IMAX'} · {showtime?.time || '—'}
-              </p>
-            </div>
-          </div>
+          <h1 className="mt-0.5 truncate font-heading-display text-2xl font-bold text-[#e2e2e9] sm:text-3xl">
+            {currentFlowStep.title}
+          </h1>
+          <p className="mt-0.5 text-xs text-[#94a3b8]">{currentFlowStep.description}</p>
         </div>
       </div>
       {renderStepper()}
@@ -691,14 +678,35 @@ const BookingFlow: React.FC = () => {
   );
 
   const renderMovieSummary = () => (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/60 p-3">
-      <img src={movie?.posterUrl} alt={movie?.title || 'Movie poster'} className="h-20 w-14 rounded-lg object-cover" />
-      <div className="min-w-0 space-y-1">
-        <h2 className="truncate text-sm font-black uppercase text-foreground">{movie?.title}</h2>
-        <p className="text-[11px] font-semibold text-[#E50914]">{showtime?.cinemaName || 'Cinematique Grand Hall'}</p>
-        <p className="text-[11px] text-muted-foreground">
-          {showtime?.hallName || 'IMAX Theater 1'} · {formatDate(showtime?.date || '')} at {showtime?.time || '14:30'}
-        </p>
+    <div className="flex gap-3.5 rounded-xl bg-[#1e1f25]/70 p-3.5 border border-[#303847]/60">
+      <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-[#33353a] shadow-lg">
+        <img src={movie?.posterUrl} alt={movie?.title || 'Movie poster'} className="h-full w-full object-cover" />
+        <span className="absolute top-1 left-1 rounded bg-[#0c0e13]/90 px-1 py-0.5 text-[9px] font-bold uppercase tracking-tight text-[#f9bc45]">
+          {showtime?.format || 'IMAX'}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-col justify-between">
+        <div>
+          <span className="mb-1 inline-block rounded bg-[#E50914]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#ffb4aa]">
+            {showtime?.cinemaName || 'CineBook Auditorium'}
+          </span>
+          <h2 className="truncate font-heading-display text-base font-semibold text-[#e2e2e9]">{movie?.title}</h2>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#e9bcb6]">
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#f9bc45]" />
+            <span className="truncate tabular-numeric">
+              {formatDate(showtime?.date || '')} • {showtime?.time || '14:30'}
+            </span>
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#94a3b8]">
+          <span>{showtime?.hallName || 'Auditorium 1'}</span>
+          {movie?.durationMinutes ? (
+            <>
+              <span>•</span>
+              <span>{movie.durationMinutes} mins</span>
+            </>
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -719,211 +727,423 @@ const BookingFlow: React.FC = () => {
   };
 
   const renderLegend = () => (
-    <div className="mb-6 flex items-center justify-center">
-      <div className="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-muted border border-border shadow-inner dark:bg-zinc-900/90 dark:border-zinc-800">
-        <button
-          type="button"
-          onClick={() => toggleSeatFilter('ALL')}
-          className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer focus:outline-none ${
-            activeSeatFilter === 'ALL'
-              ? 'bg-[#E50914] text-white shadow-md shadow-[#E50914]/30'
-              : 'text-foreground/70 hover:text-foreground hover:bg-muted-foreground/10'
-          }`}
-        >
-          All
-        </button>
+    <div className="mb-5 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#303847]/70 bg-[#1e1f25] p-2.5">
+      <button
+        type="button"
+        onClick={() => toggleSeatFilter('ALL')}
+        className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer focus:outline-none ${
+          activeSeatFilter === 'ALL'
+            ? 'bg-[#E50914] text-white shadow-[0_0_12px_rgba(229,9,20,0.45)]'
+            : 'text-[#94a3b8] hover:bg-[#282a2f] hover:text-[#e2e2e9]'
+        }`}
+      >
+        All Tiers
+      </button>
 
-        <button
-          type="button"
-          onClick={() => toggleSeatFilter('STANDARD')}
-          className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer focus:outline-none ${
-            activeSeatFilter === 'STANDARD'
-              ? 'bg-foreground text-background shadow-md'
-              : 'text-foreground/70 hover:text-foreground hover:bg-muted-foreground/10'
-          }`}
-        >
-          <span className="h-2 w-2 rounded-full bg-zinc-400 dark:bg-zinc-300 shadow-[0_0_6px_rgba(150,150,150,0.6)]" /> Standard
-        </button>
+      <button
+        type="button"
+        onClick={() => toggleSeatFilter('STANDARD')}
+        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer focus:outline-none ${
+          activeSeatFilter === 'STANDARD'
+            ? 'bg-[#33353a] text-white ring-1 ring-[#94a3b8]'
+            : 'text-[#e2e2e9]/80 hover:bg-[#282a2f]'
+        }`}
+      >
+        <span className="inline-block h-4 w-4 rounded-t bg-[#4B5563]" />
+        <span>Standard</span>
+      </button>
 
-        <button
-          type="button"
-          onClick={() => toggleSeatFilter('VIP')}
-          className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer focus:outline-none ${
-            activeSeatFilter === 'VIP'
-              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/50 shadow-md shadow-amber-500/20'
-              : 'text-amber-600/80 dark:text-amber-400/80 hover:text-amber-700 hover:bg-amber-500/10'
-          }`}
-        >
-          <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.8)]" /> VIP
-        </button>
+      <button
+        type="button"
+        onClick={() => toggleSeatFilter('VIP')}
+        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer focus:outline-none ${
+          activeSeatFilter === 'VIP'
+            ? 'bg-[#bc8708]/25 text-[#f9bc45] ring-1 ring-[#f9bc45]'
+            : 'text-[#f9bc45]/90 hover:bg-[#282a2f]'
+        }`}
+      >
+        <span className="inline-block h-4 w-4 rounded-t bg-[#374151] shadow-[inset_0_0_0_1.5px_#F5B942]" />
+        <span>VIP Club</span>
+      </button>
 
-        <button
-          type="button"
-          onClick={() => toggleSeatFilter('COUPLE')}
-          className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer focus:outline-none ${
-            activeSeatFilter === 'COUPLE'
-              ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50 shadow-md shadow-rose-500/20'
-              : 'text-rose-600/80 dark:text-rose-400/80 hover:text-rose-700 hover:bg-rose-500/10'
-          }`}
-        >
-          <span className="h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_6px_rgba(244,63,94,0.8)]" /> Couple
-        </button>
+      <button
+        type="button"
+        onClick={() => toggleSeatFilter('COUPLE')}
+        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer focus:outline-none ${
+          activeSeatFilter === 'COUPLE'
+            ? 'bg-[#9333EA]/25 text-[#ddb8ff] ring-1 ring-[#9333EA]'
+            : 'text-[#ddb8ff]/90 hover:bg-[#282a2f]'
+        }`}
+      >
+        <span className="inline-flex h-4 w-6 items-center justify-center rounded-t bg-[#9333EA] text-white">
+          <Heart className="h-2.5 w-2.5" />
+        </span>
+        <span>Couple</span>
+      </button>
+
+      <div className="hidden h-4 w-px bg-[#303847] sm:block" aria-hidden="true" />
+
+      <div className="flex items-center gap-1.5 px-2 text-xs font-semibold text-[#ffb4aa]">
+        <span className="inline-block h-4 w-4 rounded-t bg-[#E50914] shadow-[0_0_10px_rgba(229,9,20,0.75)]" />
+        <span>Selected</span>
+      </div>
+
+      <div className="flex items-center gap-1.5 px-2 text-xs text-[#94a3b8]">
+        <span className="inline-flex h-4 w-4 items-center justify-center rounded-t bg-[#1F2937] text-white/30">
+          <X className="h-2.5 w-2.5" />
+        </span>
+        <span>Occupied</span>
       </div>
     </div>
   );
 
-  const renderSeatSelection = () => (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-8">
-        <div className="mx-auto mb-6 max-w-lg space-y-2 text-center">
-          <div className="screen-curve w-full" />
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">THEATER SCREEN</p>
-        </div>
+  const renderSeatButton = (seat: ApiSeat) => {
+    const seatId = seatLabel(seat);
+    const seatType = getSeatType(seatId);
+    const price = getSeatPrice(seatId);
+    const occupied = isSeatOccupied(seatId);
+    const selected = selectedSeats.includes(seatId);
+    const isMatchingFilter = isSeatMatchingFilter(seatType, occupied, selected);
+    const isCouple = seatType === 'COUPLE';
+    const isVip = seatType === 'VIP';
 
-        {renderLegend()}
+    let seatClass =
+      'cursor-pointer bg-[#4B5563] text-white hover:ring-2 hover:ring-[#E50914]';
+    if (isVip) {
+      seatClass =
+        'cursor-pointer bg-[#374151] text-[#ffdea8] font-bold shadow-[inset_0_0_0_1.5px_#F5B942] hover:bg-[#bc8708] hover:text-white';
+    } else if (isCouple) {
+      seatClass =
+        'cursor-pointer bg-[#9333EA] text-white font-bold shadow-sm hover:brightness-125';
+    }
 
-        <div className="space-y-3 overflow-x-auto pb-4 scrollbar-none">
-          {rows.map((row) => {
-            return (
-              <div key={row} className="flex min-w-[500px] items-center justify-center gap-2 sm:gap-3">
-                <span className="w-6 text-center text-xs font-bold text-muted-foreground">{row}</span>
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  {screenSeats.filter((seat) => seat.rowName === row).map((seat) => {
-                    const seatId = seatLabel(seat);
-                    const seatType = getSeatType(seatId);
-                    const price = getSeatPrice(seatId);
-                    const occupied = isSeatOccupied(seatId);
-                    const selected = selectedSeats.includes(seatId);
-                    const isMatchingFilter = isSeatMatchingFilter(seatType, occupied, selected);
+    if (occupied) {
+      seatClass =
+        'seat-occupied cursor-not-allowed bg-[#1F2937] text-white/30';
+    } else if (selected) {
+      seatClass =
+        'scale-105 cursor-pointer bg-[#E50914] font-bold text-[#fff7f6] shadow-[0_0_14px_rgba(229,9,20,0.85)] z-10';
+    }
 
-                    let seatClass = 'cursor-pointer border border-zinc-300 bg-zinc-100 text-zinc-900 dark:border-zinc-700/50 dark:bg-zinc-800/90 dark:text-zinc-200';
-                    if (seatType === 'VIP') {
-                      seatClass =
-                        'cursor-pointer border border-amber-400 bg-amber-100/90 text-amber-950 font-bold dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-300';
-                    } else if (seatType === 'COUPLE') {
-                      seatClass =
-                        'cursor-pointer border border-rose-400 bg-rose-100/90 text-rose-950 font-bold dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-300';
-                    }
+    const sizeClass = isCouple ? 'h-8 w-14 sm:w-16 rounded-t-lg' : 'h-8 w-8 sm:w-9 rounded-t-md';
+    const dimClass = !isMatchingFilter
+      ? 'opacity-25 blur-[0.2px] transition-all duration-300'
+      : 'opacity-100 transition-all duration-300';
 
-                    if (occupied) {
-                      seatClass = 'seat-occupied cursor-not-allowed border border-border bg-muted/60 text-muted-foreground/40 opacity-40';
-                    } else if (selected) {
-                      seatClass =
-                        'scale-105 cursor-pointer border-transparent bg-[#E50914] font-black text-white shadow-lg shadow-[#E50914]/70 ring-2 ring-[#E50914]/50 z-10';
-                    }
+    return (
+      <motion.button
+        key={seatId}
+        type="button"
+        disabled={occupied}
+        onClick={() => handleSeatClick(seatId)}
+        whileHover={occupied ? {} : { scale: 1.08, y: -2 }}
+        whileTap={occupied ? {} : { scale: 0.92 }}
+        className={`flex items-center justify-center gap-0.5 text-[10px] font-bold tabular-numeric transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] ${sizeClass} ${seatClass} ${dimClass}`}
+        title={`${seatId} (${seatType} - ${formatCurrency(price)})`}
+        aria-label={`${seatId}, ${occupied ? 'occupied' : selected ? 'selected' : 'available'}, ${seatType}`}
+      >
+        {occupied ? (
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        ) : (
+          <>
+            {isCouple && <Heart className="h-3 w-3 shrink-0" aria-hidden="true" />}
+            <span>{seatId}</span>
+          </>
+        )}
+      </motion.button>
+    );
+  };
 
-                    const hoverClass = occupied
-                      ? ''
-                      : selected
-                        ? ''
-                        : seatType === 'VIP'
-                          ? 'hover:border-amber-500 hover:bg-amber-200 hover:text-amber-950 dark:hover:border-amber-400 dark:hover:bg-amber-900/60 dark:hover:text-amber-200'
-                          : seatType === 'COUPLE'
-                            ? 'hover:border-rose-500 hover:bg-rose-200 hover:text-rose-950 dark:hover:border-rose-400 dark:hover:bg-rose-900/60 dark:hover:text-rose-200'
-                            : 'hover:border-zinc-400 hover:bg-zinc-200 hover:text-zinc-900 dark:hover:border-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-white';
+  const renderSeatSelection = () => {
+    const totalUsd = ticketSubtotal + serviceFee;
+    const totalKhr = Math.round(totalUsd * 4100);
 
-                    const dimClass = !isMatchingFilter ? 'opacity-25 blur-[0.2px] transition-all duration-300' : 'opacity-100 transition-all duration-300';
+    return (
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* LEFT / MAIN: Curved Projection Screen & Seat Matrix (8 cols) */}
+        <section className="relative flex flex-col items-center overflow-hidden rounded-2xl border border-[#303847]/80 bg-[#1a1b21] p-4 shadow-xl md:p-7 lg:col-span-8">
+          {/* Curved Projection Screen & Ambient Gold Cone */}
+          <div className="relative flex w-full flex-col items-center pt-1 pb-6">
+            <div className="pointer-events-none absolute -top-10 inset-x-8 h-36 bg-gradient-to-b from-[#f9bc45]/18 via-[#f9bc45]/5 to-transparent blur-xl" />
+            <div className="relative flex w-full max-w-2xl flex-col items-center">
+              <svg
+                className="h-12 w-full overflow-visible text-[#f9bc45]/80 drop-shadow-[0_8px_20px_rgba(249,188,69,0.35)]"
+                viewBox="0 0 600 50"
+                aria-hidden="true"
+              >
+                <path d="M 20 40 Q 300 8 580 40" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="4.5" />
+                <path d="M 24 44 Q 300 12 576 44" fill="none" stroke="rgba(255,255,255,0.35)" strokeLinecap="round" strokeWidth="1.5" />
+              </svg>
+              <div className="-mt-4 flex items-center gap-1.5 rounded-full border border-[#303847] bg-[#33353a]/90 px-4 py-1 shadow-md backdrop-blur-md">
+                <Video className="h-3.5 w-3.5 text-[#f9bc45]" aria-hidden="true" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#e2e2e9]">
+                  {showtime?.hallName || 'SCREEN 1'} — {showtime?.format || 'IMAX LASER'}
+                </span>
+              </div>
+              <span className="mt-1 text-[10px] font-medium text-[#94a3b8]">
+                Curved Acoustic High-Gain Projection Screen
+              </span>
+            </div>
+          </div>
 
-                    return (
-                      <motion.button
-                        key={seatId}
-                        type="button"
-                        disabled={occupied}
-                        onClick={() => handleSeatClick(seatId)}
-                        whileHover={occupied ? {} : { scale: 1.12, y: -2 }}
-                        whileTap={occupied ? {} : { scale: 0.92 }}
-                        className={`flex h-9 w-9 items-center justify-center rounded-t-lg rounded-b-md text-[11px] font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] ${seatClass} ${hoverClass} ${dimClass}`}
-                        title={`${seatId} (${seatType} - ${formatCurrency(price)})`}
-                        aria-label={`${seatId}, ${occupied ? 'occupied' : selected ? 'selected' : 'available'}, ${seatType}`}
+          {renderLegend()}
+
+          {/* Seat Matrix Canvas with Center Walkway Aisle */}
+          <div className="w-full overflow-x-auto py-3 select-none scrollbar-none">
+            <div className="mx-auto flex min-w-fit flex-col items-center gap-2.5">
+              {rows.map((row, rowIdx) => {
+                const rowSeats = screenSeats.filter((seat) => seat.rowName === row);
+                const rowType = rowSeats[0]?.seatType.toUpperCase() ?? 'STANDARD';
+                const prevRowSeats = rowIdx > 0 ? screenSeats.filter((seat) => seat.rowName === rows[rowIdx - 1]) : [];
+                const prevRowType = prevRowSeats[0]?.seatType.toUpperCase() ?? '';
+                const showVipBanner = rowType === 'VIP' && prevRowType !== 'VIP';
+                const showCoupleBanner = rowType === 'COUPLE' && prevRowType !== 'COUPLE';
+                const splitAisle = rowSeats.length >= 6;
+                const mid = Math.ceil(rowSeats.length / 2);
+                const leftBank = splitAisle ? rowSeats.slice(0, mid) : rowSeats;
+                const rightBank = splitAisle ? rowSeats.slice(mid) : [];
+
+                return (
+                  <React.Fragment key={row}>
+                    {showVipBanner && (
+                      <div className="my-1.5 flex w-full items-center justify-center gap-2">
+                        <div className="h-px w-20 bg-gradient-to-r from-transparent to-[#f9bc45]/45" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#f9bc45]">
+                          <Crown className="h-3.5 w-3.5" aria-hidden="true" /> VIP Club Seating
+                        </span>
+                        <div className="h-px w-20 bg-gradient-to-l from-transparent to-[#f9bc45]/45" />
+                      </div>
+                    )}
+                    {showCoupleBanner && (
+                      <div className="my-1.5 flex w-full items-center justify-center gap-2">
+                        <div className="h-px w-20 bg-gradient-to-r from-transparent to-[#9333EA]/50" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-[#ddb8ff]">
+                          <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Couple Sofa Suite
+                        </span>
+                        <div className="h-px w-20 bg-gradient-to-l from-transparent to-[#9333EA]/50" />
+                      </div>
+                    )}
+                    <div
+                      className={`flex items-center justify-center gap-2.5 sm:gap-3 ${
+                        rowType === 'COUPLE' ? 'rounded-xl bg-[#9333EA]/10 px-3 py-1.5' : ''
+                      }`}
+                    >
+                      <span
+                        className={`w-6 text-center text-xs font-bold tabular-numeric ${
+                          rowType === 'VIP'
+                            ? 'text-[#f9bc45]'
+                            : rowType === 'COUPLE'
+                              ? 'text-[#ddb8ff]'
+                              : 'text-[#94a3b8]'
+                        }`}
                       >
-                        {!occupied && seatId}
-                      </motion.button>
+                        {row}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {leftBank.map((seat) => renderSeatButton(seat))}
+                      </div>
+                      {splitAisle && (
+                        <>
+                          <div className="flex w-6 justify-center text-[10px] font-bold text-[#94a3b8]/50" aria-hidden="true">
+                            ↕
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {rightBank.map((seat) => renderSeatButton(seat))}
+                          </div>
+                        </>
+                      )}
+                      <span
+                        className={`w-6 text-center text-xs font-bold tabular-numeric ${
+                          rowType === 'VIP'
+                            ? 'text-[#f9bc45]'
+                            : rowType === 'COUPLE'
+                              ? 'text-[#ddb8ff]'
+                              : 'text-[#94a3b8]'
+                        }`}
+                      >
+                        {row}
+                      </span>
+                    </div>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Seat Tier Price Cards */}
+          <div className="mt-6 grid w-full gap-3 border-t border-[#303847]/70 pt-5 sm:grid-cols-3">
+            {Array.from(new Set(screenSeats.map((seat) => seat.seatType))).map((type) => {
+              const typedSeats = screenSeats.filter((seat) => seat.seatType === type);
+              const prices = typedSeats.map((seat) => Number(seat.price));
+              const min = Math.min(...prices);
+              const max = Math.max(...prices);
+              const isFilterActive = activeSeatFilter === type;
+
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => toggleSeatFilter(type as 'STANDARD' | 'VIP' | 'COUPLE')}
+                  className={`cursor-pointer rounded-xl border p-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] ${
+                    isFilterActive
+                      ? type === 'COUPLE'
+                        ? 'border-[#9333EA] bg-[#9333EA]/20 text-[#ddb8ff] shadow-md'
+                        : type === 'VIP'
+                          ? 'border-[#f9bc45] bg-[#f9bc45]/15 text-[#f9bc45] shadow-md'
+                          : 'border-[#E50914] bg-[#E50914]/15 text-[#ffb4aa] shadow-md'
+                      : 'border-[#303847]/80 bg-[#1e1f25] text-[#e2e2e9] hover:border-[#303847] hover:bg-[#282a2f]'
+                  }`}
+                >
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">
+                    {type} · Rows {Array.from(new Set(typedSeats.map((seat) => seat.rowName))).join(', ')}
+                  </span>
+                  <span className="tabular-numeric mt-0.5 block text-sm font-bold text-[#e2e2e9]">
+                    {formatCurrency(min)}{max !== min ? ` – ${formatCurrency(max)}` : ''}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* RIGHT: Sticky Booking Checkout Summary Panel (4 cols) */}
+        <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-24">
+          <div className="flex flex-col gap-4 rounded-2xl border border-[#303847] bg-[#1a1b21] p-5 shadow-2xl sm:p-6">
+            {renderMovieSummary()}
+
+            {/* Showtime & Reservation Status Banner */}
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#E50914]/25 bg-[#93000a]/20 p-3.5">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#93000a]/45 text-[#ffb4aa]">
+                  <Clock3 className="h-4 w-4 animate-pulse" aria-hidden="true" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#ffb4aa]">
+                    Seat Lock Policy
+                  </div>
+                  <div className="text-xs text-[#e9bcb6]">
+                    5-min Bakong QR checkout window
+                  </div>
+                </div>
+              </div>
+              <span className="tabular-numeric text-base font-bold text-[#ffb4aa]">
+                {showtime?.time || '—'}
+              </span>
+            </div>
+
+            {/* Selected Positions Breakdown */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">
+                <span>Selected Positions ({selectedSeats.length} / 8)</span>
+                <span>Rate</span>
+              </div>
+              {selectedSeats.length > 0 ? (
+                <div className="space-y-2">
+                  {selectedSeats.map((seatId) => {
+                    const type = getSeatType(seatId);
+                    const price = getSeatPrice(seatId);
+                    return (
+                      <div
+                        key={seatId}
+                        className="flex items-center justify-between rounded-lg bg-[#282a2f]/70 px-3 py-2"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-6 min-w-6 items-center justify-center rounded bg-[#E50914] px-1.5 text-[10px] font-bold text-white tabular-numeric">
+                            {seatId}
+                          </span>
+                          <div className="flex flex-col">
+                            <span className="text-xs font-semibold text-[#e2e2e9]">Seat {seatId}</span>
+                            <span className="text-[10px] font-semibold text-[#f9bc45]">{type}</span>
+                          </div>
+                        </div>
+                        <span className="tabular-numeric text-xs font-semibold text-[#e2e2e9]">
+                          {formatCurrency(price)}
+                        </span>
+                      </div>
                     );
                   })}
                 </div>
-                <span className="w-6 text-center text-xs font-bold text-muted-foreground">{row}</span>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-6 grid gap-3 border-t border-border pt-6 text-center sm:grid-cols-3">
-          {Array.from(new Set(screenSeats.map((seat) => seat.seatType))).map((type) => {
-            const typedSeats = screenSeats.filter((seat) => seat.seatType === type);
-            const prices = typedSeats.map((seat) => Number(seat.price));
-            const min = Math.min(...prices);
-            const max = Math.max(...prices);
-            const isFilterActive = activeSeatFilter === type;
-
-            return (
-              <button
-                key={type}
-                type="button"
-                onClick={() => toggleSeatFilter(type as 'STANDARD' | 'VIP' | 'COUPLE')}
-                className={`rounded-xl p-3 text-left transition-all border cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] ${
-                  isFilterActive
-                    ? type === 'COUPLE'
-                      ? 'border-rose-500 bg-rose-500/20 text-rose-600 dark:text-rose-300 font-bold shadow-md shadow-rose-500/20'
-                      : type === 'VIP'
-                        ? 'border-amber-500 bg-amber-500/20 text-amber-600 dark:text-amber-300 font-bold shadow-md shadow-amber-500/20'
-                        : 'border-[#E50914] bg-[#E50914]/15 text-[#E50914] font-bold shadow-md shadow-[#E50914]/20'
-                    : 'border-border/60 bg-muted hover:border-border hover:bg-muted/80 text-foreground'
-                }`}
-              >
-                <span className="block text-[11px] font-medium text-muted-foreground">
-                  {type} · Rows {Array.from(new Set(typedSeats.map((seat) => seat.rowName))).join(', ')}
-                </span>
-                <span className="text-sm font-bold text-foreground">
-                  {formatCurrency(min)}{max !== min ? ` – ${formatCurrency(max)}` : ''}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-2xl lg:sticky lg:top-24">
-        <h2 className="flex items-center gap-2 border-b border-border pb-3 text-sm font-black uppercase tracking-wider text-foreground">
-          <Ticket className="h-4 w-4 text-[#E50914]" /> Booking Summary
-        </h2>
-        {renderMovieSummary()}
-        <div className="space-y-2 border-t border-border pt-4">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">Selected Seats</span>
-            <span className="font-bold text-foreground">{selectedSeats.length} / 8</span>
-          </div>
-          {selectedSeats.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {selectedSeats.map((seatId) => (
-                <span key={seatId} className="rounded-md bg-[#E50914] px-2.5 py-1 text-xs font-bold text-white">
-                  {seatId}
-                </span>
-              ))}
+              ) : (
+                <p className="rounded-lg bg-[#1e1f25] px-3 py-3 text-xs italic text-[#94a3b8]">
+                  Tap available seats on the auditorium map to select up to 8 seats.
+                </p>
+              )}
             </div>
-          ) : (
-            <p className="text-xs italic text-muted-foreground">No seats selected yet.</p>
-          )}
-        </div>
-        <div className="space-y-2 border-t border-border pt-4 text-xs">
-          <div className="flex justify-between text-muted-foreground">
-            <span>Tickets</span>
-            <span className="font-semibold text-foreground">{formatCurrency(ticketSubtotal)}</span>
+
+            {/* Financial Calculation Block */}
+            <div className="space-y-2 rounded-xl bg-[#1e1f25] p-4">
+              <div className="flex items-center justify-between text-xs text-[#94a3b8]">
+                <span>Seats Subtotal</span>
+                <span className="tabular-numeric font-semibold text-[#e2e2e9]">
+                  {formatCurrency(ticketSubtotal)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#94a3b8]">
+                <span>Booking Fee</span>
+                <span className="tabular-numeric font-bold text-emerald-400">FREE</span>
+              </div>
+              <div className="flex items-baseline justify-between border-t border-[#303847]/80 pt-3">
+                <div>
+                  <span className="block text-sm font-bold text-[#e2e2e9]">Total Payable</span>
+                  <span className="text-[10px] text-[#94a3b8]">Synced with backend pricing</span>
+                </div>
+                <div className="text-right">
+                  <span className="tabular-numeric font-heading-display text-2xl font-extrabold text-[#E50914]">
+                    {formatCurrency(totalUsd)}
+                  </span>
+                  <div className="tabular-numeric font-mono text-[10px] text-[#94a3b8]">
+                    ≈ {totalKhr.toLocaleString()} KHR
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Action CTAs inside summary */}
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => goToStep('concessions')}
+                disabled={selectedSeats.length === 0}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#E50914] px-4 py-3.5 font-heading-display text-sm font-bold text-[#fff7f6] shadow-[0_0_24px_-4px_rgba(229,9,20,0.45)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <span>Proceed to Food &amp; Drinks</span>
+                <Popcorn className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => goToStep('checkout')}
+                disabled={selectedSeats.length === 0}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#282a2f] px-4 py-2.5 text-xs font-bold text-[#f9bc45] transition-colors hover:bg-[#33353a] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <span>Skip to Payment ({formatCurrency(totalUsd)})</span>
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-[#94a3b8]">
+              <QrCode className="h-3.5 w-3.5 text-[#f9bc45]" aria-hidden="true" />
+              <span>Supports Bakong KHQR, Visa, Mastercard &amp; Cash</span>
+            </div>
           </div>
-          <div className="flex justify-between text-muted-foreground">
-            <span>Convenience Fee</span>
-            <span className="font-semibold text-foreground">{formatCurrency(serviceFee)}</span>
+
+          {/* Concierge Help Card */}
+          <div className="flex items-center gap-3 rounded-xl border border-[#303847]/70 bg-[#1a1b21] p-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f9bc45]/15 text-[#f9bc45]">
+              <Headphones className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h4 className="truncate font-heading-display text-sm font-semibold text-[#e2e2e9]">
+                Need Accessible or Group Seating?
+              </h4>
+              <p className="truncate text-xs text-[#94a3b8]">
+                Hotline: +855 23 888 999 · Auditorium Concierge
+              </p>
+            </div>
           </div>
-          <div className="flex justify-between border-t border-border pt-3 text-sm font-bold">
-            <span>Total</span>
-            <span className="text-[#E50914]">{formatCurrency(ticketSubtotal + serviceFee)}</span>
-          </div>
-        </div>
-        <p className="rounded-xl border border-dashed border-border p-3 text-center text-[11px] text-muted-foreground">
-          Your running total is always visible in the sticky bar below.
-        </p>
-      </aside>
-    </div>
-  );
+        </aside>
+      </div>
+    );
+  };
 
   const renderSnackSelection = () => {
     const categoryCount = (category: SnackCategoryId) =>
@@ -1167,8 +1387,8 @@ const BookingFlow: React.FC = () => {
   );
 
   const renderCheckout = () => (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-8">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="space-y-5 rounded-2xl border border-[#303847] bg-[#1a1b21] p-5 shadow-2xl sm:p-8 lg:col-span-8">
         {showQrPanel ? (
           renderQrPanel()
         ) : (
@@ -1286,12 +1506,12 @@ const BookingFlow: React.FC = () => {
         )}
       </div>
 
-      <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-2xl lg:sticky lg:top-24">
-        <h2 className="flex items-center gap-2 border-b border-border pb-3 text-sm font-black uppercase tracking-wider text-foreground">
-          <Ticket className="h-4 w-4 text-[#E50914]" /> Order Summary
+      <aside className="space-y-4 rounded-2xl border border-[#303847] bg-[#1a1b21] p-5 shadow-2xl lg:col-span-4 lg:sticky lg:top-24">
+        <h2 className="flex items-center gap-2 border-b border-[#303847]/70 pb-3 font-heading-display text-sm font-bold uppercase tracking-wider text-[#e2e2e9]">
+          <Ticket className="h-4 w-4 text-[#f9bc45]" /> Order Summary
         </h2>
         {renderMovieSummary()}
-        <div className="rounded-xl border border-border bg-muted/40 p-4">{renderOrderLines()}</div>
+        <div className="rounded-xl border border-[#303847]/70 bg-[#1e1f25] p-4">{renderOrderLines()}</div>
         {renderTotals()}
       </aside>
     </div>
@@ -1517,15 +1737,15 @@ const BookingFlow: React.FC = () => {
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 80, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 26 }}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#303847] bg-[#0c0e13]/95 backdrop-blur-xl shadow-[0_-8px_32px_rgba(0,0,0,0.65)]"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             {step !== 'seats' && (
               <button
                 type="button"
                 onClick={goBack}
-                className="hidden items-center justify-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-2 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+                className="hidden items-center justify-center gap-1.5 rounded-lg border border-[#303847] bg-[#1e1f25] px-3 py-2 text-xs font-bold text-[#e2e2e9] transition-colors hover:bg-[#282a2f] sm:inline-flex"
                 aria-label="Go back to the previous step"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1533,8 +1753,8 @@ const BookingFlow: React.FC = () => {
               </button>
             )}
             <div className="min-w-0">
-              <p className="truncate text-[11px] text-muted-foreground">{caption}</p>
-              <p className="truncate text-base font-black text-foreground tabular-nums">
+              <p className="truncate text-[11px] text-[#94a3b8]">{caption}</p>
+              <p className="tabular-numeric truncate font-heading-display text-lg font-extrabold text-[#e2e2e9]">
                 {formatCurrency(promotionDiscount > 0 ? discountedTotal : grandTotal)}
               </p>
             </div>
@@ -1610,8 +1830,8 @@ const BookingFlow: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-32">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#111318] pb-32 text-[#e2e2e9]">
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
         {renderStepHeader()}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

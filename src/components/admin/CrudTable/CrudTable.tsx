@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button/Button';
 import { Input } from '@/components/ui/Input/Input';
 import { Spinner } from '@/components/ui/Spinner/Spinner';
 import { AlertDialog } from '@/components/ui/Alert/AlertDialog';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 
 function singularize(label: string): string {
   if (label.endsWith('ies')) return `${label.slice(0, -3)}y`;
@@ -41,22 +42,25 @@ export type CrudValue = string | number | boolean | File | null;
 
 export interface CrudRowAction<T> {
   title: string;
+  label?: string;
+  variant?: 'default' | 'success' | 'warning';
   icon?: React.ReactNode;
   onClick: (row: T) => Promise<void> | void;
   disabled?: (row: T) => boolean;
+  hidden?: (row: T) => boolean;
 }
 
 function StatCard({ stat }: { stat: CrudStat }) {
   const Icon = stat.icon;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl border border-[#262E40] bg-[#1C2230] p-4 shadow-sm transition-colors hover:border-[#334155]">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">{stat.label}</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{stat.value}</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#A0A7B4]">{stat.label}</p>
+          <p className="mt-1.5 font-heading-display text-3xl font-extrabold tracking-tight tabular-numeric text-white">{stat.value}</p>
         </div>
-        <div className={`flex h-10 w-10 items-center justify-center rounded-lg border ${stat.tone}`}>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border ${stat.tone}`}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -340,14 +344,26 @@ export function CrudTable<T>({
     const id = getId(row);
     const deleting = deletingId === id;
     const buttonClass =
-      'inline-flex items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+      'inline-flex items-center justify-center rounded-lg border border-transparent text-[#A0A7B4] transition-colors hover:bg-[#232A3B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
+
+    const actionVariantClass = (variant?: CrudRowAction<T>['variant']) => {
+      if (variant === 'success') {
+        return 'border-[#22C55E]/30 bg-[#22C55E]/15 text-[#4ae176] hover:bg-[#22C55E]/25 hover:text-white';
+      }
+      if (variant === 'warning') {
+        return 'border-[#F5B942]/30 bg-[#F5B942]/15 text-[#F5B942] hover:bg-[#F5B942]/25 hover:text-white';
+      }
+      return buttonClass;
+    };
 
     return (
-      <div className={compact ? 'flex gap-2' : 'inline-flex items-center gap-1.5'}>
+      <div className={compact ? 'flex flex-wrap gap-2' : 'inline-flex items-center gap-1.5'}>
         {extraActions.map((action) => {
+          if (action.hidden?.(row)) return null;
           const key = `${action.title}:${id}`;
           const busy = busyAction === key;
           const isDisabled = busy || (action.disabled ? action.disabled(row) : false);
+          const hasLabel = Boolean(action.label) || compact;
           return (
             <button
               key={action.title}
@@ -355,10 +371,18 @@ export function CrudTable<T>({
               onClick={() => void runAction(action.title, row)}
               disabled={isDisabled}
               title={action.title}
-              className={`${buttonClass} ${compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8'}`}
+              className={`inline-flex items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${actionVariantClass(
+                action.variant,
+              )} ${
+                compact
+                  ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold'
+                  : hasLabel
+                    ? 'h-8 gap-1.5 px-2.5 text-xs font-semibold whitespace-nowrap'
+                    : 'h-8 w-8'
+              }`}
             >
               {action.icon}
-              {compact && <span>{busy ? 'Working' : action.title}</span>}
+              {hasLabel && <span>{busy ? 'Working...' : action.label ?? action.title}</span>}
             </button>
           );
         })}
@@ -366,7 +390,7 @@ export function CrudTable<T>({
           type="button"
           onClick={() => openEdit(row)}
           title="Edit"
-          className={`${buttonClass} hover:bg-amber-500/10 hover:text-amber-400 ${compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8'}`}
+          className={`${buttonClass} hover:bg-[#F5B942]/10 hover:text-[#F5B942] ${compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8'}`}
         >
           <Edit2 className="h-4 w-4" />
           {compact && <span>Edit</span>}
@@ -376,7 +400,7 @@ export function CrudTable<T>({
           onClick={() => requestDelete(row)}
           disabled={deleting}
           title="Delete"
-          className={`${buttonClass} hover:bg-rose-500/10 hover:text-rose-400 ${compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8'}`}
+          className={`${buttonClass} hover:bg-[#EF4444]/10 hover:text-[#ffb4ab] ${compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8'}`}
         >
           <Trash2 className="h-4 w-4" />
           {compact && <span>{deleting ? 'Deleting' : 'Delete'}</span>}
@@ -387,36 +411,40 @@ export function CrudTable<T>({
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase text-[#E50914]">{title} Management</p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">{title}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{subtitle}</p>
-        </div>
-        <Button variant="primary" size="md" onClick={goToCreate} disabled={loading || saving} className="w-full sm:w-auto">
-          <Plus className="mr-2 h-4 w-4" />
-          {createLabel}
-        </Button>
-      </section>
+      <AdminPageHeader
+        description={subtitle}
+        actions={
+          <Button
+            variant="primary"
+            size="md"
+            onClick={goToCreate}
+            disabled={loading || saving}
+            className="w-full bg-[#E50914] shadow-lg shadow-[#E50914]/20 hover:bg-[#B20710] sm:w-auto"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            {createLabel}
+          </Button>
+        }
+      />
 
       {stats.length > 0 && (
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat) => (
             <StatCard key={stat.label} stat={stat} />
           ))}
         </section>
       )}
 
-      <section className="rounded-xl border border-border bg-card p-4">
+      <section className="rounded-xl border border-[#262E40] bg-[#1C2230] p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-nowrap lg:items-center">
           <div className="relative min-w-[200px] flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={searchPlaceholder}
-              className="h-10 w-full rounded-lg border border-border bg-muted py-2 pl-10 pr-3 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20"
+              className="h-10 w-full rounded-lg border border-[#262E40] bg-[#0B0D12] py-2 pl-10 pr-3 text-sm text-white outline-none transition-all placeholder:text-[#64748B] focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20"
             />
           </div>
           {filters.map((filter) => (
@@ -427,18 +455,25 @@ export function CrudTable<T>({
                   setFilterValues((current) => ({ ...current, [filter.key]: event.target.value }))
                 }
                 aria-label={filter.label}
-                className="h-10 w-full appearance-none rounded-lg border border-border bg-muted px-3 pr-9 text-sm text-foreground outline-none transition-all focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20 dark:[color-scheme:dark]"
+                className="h-10 w-full appearance-none rounded-lg border border-[#262E40] bg-[#0B0D12] px-3 pr-9 text-sm text-white outline-none transition-all focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20 [color-scheme:dark]"
               >
                 {filter.options.map((option) => (
-                  <option key={option.value} value={option.value} className="bg-popover text-foreground">
+                  <option key={option.value} value={option.value} className="bg-[#151922] text-white">
                     {option.label}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             </div>
           ))}
-          <Button type="button" variant="outline" size="md" onClick={clearFilters} disabled={!hasFilters} className="h-10 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={clearFilters}
+            disabled={!hasFilters}
+            className="h-10 shrink-0 border-[#262E40] bg-[#151922] text-[#A0A7B4] hover:border-[#334155] hover:bg-[#232A3B] hover:text-white"
+          >
             <X className="mr-2 h-4 w-4" />
             Clear filters
           </Button>
@@ -446,25 +481,25 @@ export function CrudTable<T>({
       </section>
 
       {error ? (
-        <section className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-6">
+        <section className="rounded-xl border border-[#EF4444]/25 bg-[#EF4444]/10 p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-bold text-foreground">Unable to load {title.toLowerCase()}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+              <h2 className="text-sm font-bold text-white">Unable to load {title.toLowerCase()}</h2>
+              <p className="mt-1 text-sm text-[#A0A7B4]">{error}</p>
             </div>
             {onRetry && (
-              <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+              <Button type="button" variant="outline" size="sm" onClick={onRetry} className="border-[#262E40] bg-[#151922] text-white hover:bg-[#232A3B]">
                 Try again
               </Button>
             )}
           </div>
         </section>
       ) : (
-        <section className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="border-b border-border px-4 py-3">
+        <section className="overflow-hidden rounded-xl border border-[#262E40] bg-[#1C2230]">
+          <div className="border-b border-[#262E40] bg-[#151922]/80 px-4 py-3">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-sm font-bold text-foreground">{title} overview</h2>
-              <p className="text-xs text-muted-foreground">
+              <h2 className="font-heading-display text-sm font-bold tracking-tight text-white">{title} Overview</h2>
+              <p className="text-xs tabular-numeric text-[#A0A7B4]">
                 Showing {visibleItems.length} of {pagination ? pagination.totalElements : filteredItems.length} records
               </p>
             </div>
@@ -474,30 +509,30 @@ export function CrudTable<T>({
             <div className="flex min-h-72 items-center justify-center">
               <div className="text-center">
                 <Spinner size="lg" />
-                <p className="mt-3 text-sm text-muted-foreground">Loading {title.toLowerCase()}...</p>
+                <p className="mt-3 text-sm text-[#A0A7B4]">Loading {title.toLowerCase()}...</p>
               </div>
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="flex min-h-72 items-center justify-center px-6 py-12 text-center">
               <div className="max-w-sm">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#262E40] bg-[#151922] text-[#64748B]">
                   {items.length === 0 ? <Database className="h-6 w-6" /> : <Search className="h-6 w-6" />}
                 </div>
-                <h3 className="mt-4 text-base font-bold text-foreground">
+                <h3 className="mt-4 text-base font-bold text-white">
                   {items.length === 0 ? `No ${title.toLowerCase()} yet` : `No matching ${title.toLowerCase()}`}
                 </h3>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-[#A0A7B4]">
                   {items.length === 0
                     ? `Add your first ${singularize(title).toLowerCase()} to get started.`
                     : 'Try another search term or clear the filters.'}
                 </p>
                 {items.length === 0 ? (
-                  <Button type="button" variant="primary" size="sm" onClick={goToCreate} className="mt-4">
+                  <Button type="button" variant="primary" size="sm" onClick={goToCreate} className="mt-4 bg-[#E50914] hover:bg-[#B20710]">
                     <Plus className="mr-2 h-4 w-4" />
                     {createLabel}
                   </Button>
                 ) : (
-                  <Button type="button" variant="outline" size="sm" onClick={clearFilters} className="mt-4">
+                  <Button type="button" variant="outline" size="sm" onClick={clearFilters} className="mt-4 border-[#262E40] bg-[#151922] text-white hover:bg-[#232A3B]">
                     Clear filters
                   </Button>
                 )}
@@ -508,14 +543,14 @@ export function CrudTable<T>({
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-border bg-muted/40">
-                      <th className="w-12 px-4 py-3 text-[11px] font-bold uppercase text-muted-foreground">#</th>
+                    <tr className="border-b border-[#262E40] bg-[#151922]">
+                      <th className="w-12 px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">#</th>
                       {columns.map((col) => (
-                        <th key={col.key} className="px-4 py-3 text-[11px] font-bold uppercase text-muted-foreground">
+                        <th key={col.key} className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                           {col.header}
                         </th>
                       ))}
-                      <th className="px-4 py-3 text-right text-[11px] font-bold uppercase text-muted-foreground">Actions</th>
+                      <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">Actions</th>
                     </tr>
                   </thead>
                   <motion.tbody
@@ -530,13 +565,13 @@ export function CrudTable<T>({
                           hidden: { opacity: 0, y: 6 },
                           show: { opacity: 1, y: 0, transition: { duration: 0.2 } },
                         }}
-                        className="border-b border-border transition-colors hover:bg-muted/40"
+                        className="border-b border-[#262E40] transition-colors hover:bg-[#232A3B]"
                       >
-                        <td className="px-4 py-3 text-xs text-muted-foreground">
+                        <td className="px-4 py-3 text-xs tabular-numeric text-[#64748B]">
                           {rowNumberOffset + index + 1}
                         </td>
                         {columns.map((col) => (
-                          <td key={col.key} className="px-4 py-3 text-sm text-foreground">
+                          <td key={col.key} className="px-4 py-3 text-sm text-white">
                             {col.render
                               ? col.render(row, columnContext)
                               : String((row as Record<string, unknown>)[col.key] ?? '')}
@@ -549,24 +584,24 @@ export function CrudTable<T>({
                 </table>
               </div>
 
-              <div className="divide-y divide-border md:hidden">
+              <div className="divide-y divide-[#262E40] md:hidden">
                 {visibleItems.map((row, index) => (
                   <article key={getId(row)} className="space-y-4 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-foreground">
+                        <p className="truncate text-sm font-bold text-white">
                           {getDisplayName ? getDisplayName(row) : `${title} #${getId(row)}`}
                         </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
+                        <p className="mt-0.5 text-xs tabular-numeric text-[#A0A7B4]">
                           Record {rowNumberOffset + index + 1} · ID #{getId(row)}
                         </p>
                       </div>
                     </div>
                     <dl className="grid grid-cols-2 gap-3">
                       {columns.map((col) => (
-                        <div key={col.key} className="min-w-0 rounded-lg bg-muted/60 p-2.5">
-                          <dt className="text-[10px] font-semibold uppercase text-muted-foreground">{col.header}</dt>
-                          <dd className="mt-1 truncate text-xs font-medium text-foreground">
+                        <div key={col.key} className="min-w-0 rounded-lg border border-[#262E40] bg-[#151922] p-2.5">
+                          <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#A0A7B4]">{col.header}</dt>
+                          <dd className="mt-1 truncate text-xs font-medium text-white">
                             {col.render
                               ? col.render(row, columnContext)
                               : String((row as Record<string, unknown>)[col.key] ?? '')}
@@ -574,14 +609,15 @@ export function CrudTable<T>({
                         </div>
                       ))}
                     </dl>
-                    <div className="border-t border-border pt-3">{renderActions(row, true)}</div>
+                    <div className="border-t border-[#262E40] pt-3">{renderActions(row, true)}</div>
                   </article>
                 ))}
               </div>
               {(pagination || (pageSize && filteredItems.length > pageSize)) && totalPages > 1 && (
-                <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-muted-foreground">
-                    Page {safeCurrentPage} of {totalPages} · {pagination?.pageSize ?? pageSize} records per page
+                <div className="flex flex-col gap-3 border-t border-[#262E40] bg-[#151922]/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs tabular-numeric text-[#A0A7B4]">
+                    Page <span className="font-semibold text-white">{safeCurrentPage}</span> of{' '}
+                    <span className="font-semibold text-white">{totalPages}</span> · {pagination?.pageSize ?? pageSize} records per page
                   </p>
                   <div className="flex items-center gap-2">
                     <Button
@@ -596,6 +632,7 @@ export function CrudTable<T>({
                         setCurrentPage((page) => Math.max(1, page - 1));
                       }}
                       disabled={safeCurrentPage <= 1}
+                      className="border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B]"
                     >
                       <ChevronLeft className="mr-1 h-4 w-4" />
                       Previous
@@ -612,6 +649,7 @@ export function CrudTable<T>({
                         setCurrentPage((page) => Math.min(totalPages, page + 1));
                       }}
                       disabled={safeCurrentPage >= totalPages}
+                      className="border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B]"
                     >
                       Next
                       <ChevronRight className="ml-1 h-4 w-4" />
@@ -682,18 +720,18 @@ export function CrudTable<T>({
                         onChange={(e) => setFieldValue(field.name, e.target.value)}
                         required={field.required || (field.requiredOnCreate && editingId == null)}
                         disabled={disabled}
-                        className="w-full appearance-none bg-input text-foreground text-sm rounded-lg border border-border px-3.5 py-2.5 pr-10 outline-none transition-colors focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20 disabled:opacity-50 disabled:cursor-not-allowed dark:[color-scheme:dark]"
+                        className="w-full appearance-none rounded-lg border border-[#262E40] bg-[#0B0D12] px-3.5 py-2.5 pr-10 text-sm text-white outline-none transition-colors focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]"
                       >
-                        <option value="" className="bg-popover text-foreground">Select...</option>
+                        <option value="" className="bg-[#151922] text-white">Select...</option>
                         {options.map((opt) => (
-                          <option key={opt.value} value={opt.value} className="bg-popover text-foreground">
+                          <option key={opt.value} value={opt.value} className="bg-[#151922] text-white">
                             {opt.label}
                           </option>
                         ))}
                       </select>
                       <ChevronDown
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
                       />
                     </div>
                   </div>
@@ -702,7 +740,7 @@ export function CrudTable<T>({
               if (field.type === 'textarea') {
                 return (
                   <div key={field.name} className={`space-y-1.5 ${fieldLayoutClass}`}>
-                    <label htmlFor={fieldId} className="block text-xs font-medium text-muted-foreground">
+                    <label htmlFor={fieldId} className="block text-xs font-medium text-[#A0A7B4]">
                       {field.label}
                     </label>
                     <textarea
@@ -712,7 +750,7 @@ export function CrudTable<T>({
                       required={field.required}
                       placeholder={field.placeholder}
                       rows={3}
-                      className="w-full bg-input text-foreground text-sm rounded-lg border border-border px-3.5 py-2.5 outline-none focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20 resize-none"
+                      className="w-full resize-none rounded-lg border border-[#262E40] bg-[#0B0D12] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-[#64748B] focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20"
                     />
                   </div>
                 );
@@ -767,11 +805,11 @@ export function CrudTable<T>({
             })}
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setModalOpen(false)}>
+          <div className="flex items-center justify-end gap-2 border-t border-[#262E40] pt-4">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setModalOpen(false)} className="text-[#A0A7B4] hover:bg-[#232A3B] hover:text-white">
               Cancel
             </Button>
-            <Button type="submit" variant="primary" size="sm" disabled={saving}>
+            <Button type="submit" variant="primary" size="sm" disabled={saving} className="bg-[#E50914] hover:bg-[#B20710]">
               {saving ? 'Saving...' : editingId == null ? 'Create' : 'Save Changes'}
             </Button>
           </div>

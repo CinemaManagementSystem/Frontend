@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { AlertCircle, ArrowLeft, RefreshCw, UploadCloud, X } from 'lucide-react';
+import { AlertCircle, RefreshCw, UploadCloud, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Spinner } from '@/components/ui/Spinner/Spinner';
 import { useToast } from '@/components/ui/Toast/Toast';
 import { cn } from '@/lib/utils';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
+import { useAdminPageMeta } from '@/layouts/useAdminPageMeta';
 
 export type CreateFieldType =
   | 'text'
@@ -54,8 +56,10 @@ export interface CreateSection {
 
 export interface CreateEntityPageProps {
   backUrl: string;
-  backLabel: string;
-  icon: React.ElementType;
+  /** Defaults to the parent page name from the admin nav. */
+  backLabel?: string;
+  /** @deprecated The shared header uses the sidebar icon for the route. */
+  icon?: React.ElementType;
   title: string;
   subtitle: string;
   submitLabel?: string;
@@ -422,10 +426,10 @@ function FormField({
   const requiredAsterisk = Boolean(field.required);
 
   const commonInputClass = cn(
-    'w-full rounded-lg border bg-muted px-3.5 py-2.5 text-sm text-foreground outline-none transition-all',
-    'placeholder:text-muted-foreground focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20',
-    'disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]',
-    error ? 'border-rose-500/70 focus:border-rose-500 focus:ring-rose-500/20' : 'border-border',
+    'w-full rounded-lg border bg-[#0B0D12] px-3.5 py-2.5 text-sm text-white outline-none transition-all',
+    'placeholder:text-[#64748B] focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20',
+    'disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]',
+    error ? 'border-rose-500/70 focus:border-rose-500 focus:ring-rose-500/20' : 'border-[#262E40]',
   );
 
   if (field.type === 'textarea') {
@@ -548,7 +552,6 @@ function FormField({
 export const CreateEntityPage: React.FC<CreateEntityPageProps> = ({
   backUrl,
   backLabel,
-  icon: PageIcon,
   title,
   subtitle,
   submitLabel = 'Save',
@@ -658,38 +661,26 @@ export const CreateEntityPage: React.FC<CreateEntityPageProps> = ({
   };
 
   const isBusy = submitting || optionsLoading || loading;
+  const meta = useAdminPageMeta();
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
-      {/* Top navigation / action bar */}
-      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <Link
-            to={backUrl}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-[#E50914]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to {backLabel}
-          </Link>
-          <div className="mt-4 flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-[#E50914] shadow-sm">
-              <PageIcon className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 lg:shrink-0">
-          <Button type="button" variant="outline" size="md" onClick={() => navigate(backUrl)} disabled={isBusy}>
-            Cancel
-          </Button>
-          <Button type="button" variant="primary" size="md" onClick={() => void handleSubmit()} disabled={isBusy}>
-            {submitting ? 'Saving...' : submitLabel}
-          </Button>
-        </div>
-      </section>
+    <div className="space-y-6">
+      <AdminPageHeader
+        description={subtitle}
+        back={{ to: backUrl, label: meta.parent?.label ?? backLabel ?? '' }}
+        actions={
+          <>
+            <Button type="button" variant="outline" size="md" onClick={() => navigate(backUrl)} disabled={isBusy} className="border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B]">
+              Cancel
+            </Button>
+            <Button type="button" variant="primary" size="md" onClick={() => void handleSubmit()} disabled={isBusy} className="bg-[#E50914] hover:bg-[#B20710]">
+              {submitting ? 'Saving...' : submitLabel}
+            </Button>
+          </>
+        }
+      />
+
+      <div className="max-w-5xl space-y-6">
 
       {loadError && (
         <section
@@ -728,16 +719,16 @@ export const CreateEntityPage: React.FC<CreateEntityPageProps> = ({
             }
           }
         }}
-        className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-black/10"
+        className="overflow-hidden rounded-2xl border border-[#262E40] bg-[#1C2230] shadow-xl shadow-black/20"
       >
-        <div className="flex items-center justify-between border-b border-border px-6 py-4 sm:px-8">
+        <div className="flex items-center justify-between border-b border-[#262E40] bg-[#151922] px-6 py-4 sm:px-8">
           <div>
-            <h2 className="text-sm font-bold text-foreground">New {title.replace(/^Add New\s+/i, '')}</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <h2 className="font-heading-display text-base font-bold tracking-tight text-white">New {title.replace(/^Add New\s+/i, '')}</h2>
+            <p className="mt-0.5 text-xs tabular-numeric text-[#A0A7B4]">
               {fieldCount} fields · <span className="text-[#E50914]">*</span> required
             </p>
           </div>
-          <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+          <span className="rounded-full border border-[#22C55E]/25 bg-[#22C55E]/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#4ae176]">
             Form
           </span>
         </div>
@@ -745,10 +736,10 @@ export const CreateEntityPage: React.FC<CreateEntityPageProps> = ({
         {isBusy ? (
           <div className="flex min-h-80 flex-col items-center justify-center gap-3">
             <Spinner size="lg" />
-            <p className="text-sm text-muted-foreground">{loadingLabel}</p>
+            <p className="text-sm text-[#A0A7B4]">{loadingLabel}</p>
           </div>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-[#262E40]">
             {sections.map((section) => {
               const SectionIcon = section.icon;
               return (
@@ -772,16 +763,17 @@ export const CreateEntityPage: React.FC<CreateEntityPageProps> = ({
           </div>
         )}
 
-        <div className="flex flex-col-reverse gap-2 border-t border-border bg-muted/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-8">
-          <p className="mr-auto text-xs text-muted-foreground">Fields marked with <span className="text-[#E50914]">*</span> are required.</p>
-          <Button type="button" variant="outline" size="md" onClick={() => navigate(backUrl)} disabled={isBusy}>
+        <div className="flex flex-col-reverse gap-2 border-t border-[#262E40] bg-[#151922] px-6 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-8">
+          <p className="mr-auto text-xs text-[#A0A7B4]">Fields marked with <span className="text-[#E50914]">*</span> are required.</p>
+          <Button type="button" variant="outline" size="md" onClick={() => navigate(backUrl)} disabled={isBusy} className="border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B]">
             Cancel
           </Button>
-          <Button type="button" variant="primary" size="md" onClick={() => void handleSubmit()} disabled={isBusy}>
+          <Button type="button" variant="primary" size="md" onClick={() => void handleSubmit()} disabled={isBusy} className="bg-[#E50914] hover:bg-[#B20710]">
             {submitting ? 'Saving...' : submitLabel}
           </Button>
         </div>
       </motion.form>
+      </div>
     </div>
   );
 };

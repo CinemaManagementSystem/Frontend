@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { AlertDialog } from '@/components/ui/Alert/AlertDialog';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { Badge } from '@/components/ui/Badge/Badge';
 import { Button } from '@/components/ui/Button/Button';
 import { Input } from '@/components/ui/Input/Input';
@@ -121,7 +122,7 @@ function PosterThumbnail({ src, title, large = false }: { src: string; title: st
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted text-muted-foreground',
+        'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#262E40] bg-[#0B0D12] text-[#64748B]',
         large ? 'h-32 w-24' : 'h-14 w-10'
       )}
     >
@@ -151,13 +152,13 @@ function StatCard({
   tone: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl border border-[#262E40] bg-[#1C2230] p-4 shadow-sm transition-colors hover:border-[#334155]">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-foreground">{value}</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#A0A7B4]">{label}</p>
+          <p className="mt-1.5 font-heading-display text-3xl font-extrabold tracking-tight tabular-numeric text-white">{value}</p>
         </div>
-        <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg border', tone)}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border', tone)}>
           <Icon className="h-5 w-5" />
         </div>
       </div>
@@ -338,7 +339,7 @@ export const MoviesPage: React.FC = () => {
   const renderActions = (movie: ApiMovie, compact = false) => {
     const deleting = deletingId === movie.id;
     const buttonClass =
-      'inline-flex items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+      'inline-flex items-center justify-center rounded-lg border border-transparent text-[#A0A7B4] transition-colors hover:bg-[#232A3B] hover:text-white disabled:cursor-not-allowed disabled:opacity-40';
 
     return (
       <div className={cn('flex items-center', compact ? 'gap-2' : 'justify-end gap-1')}>
@@ -355,7 +356,11 @@ export const MoviesPage: React.FC = () => {
           type="button"
           onClick={() => openEdit(movie)}
           title="Edit"
-          className={cn(buttonClass, compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8')}
+          className={cn(
+            buttonClass,
+            'hover:bg-[#F5B942]/10 hover:text-[#F5B942]',
+            compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8'
+          )}
         >
           <Edit2 className="h-4 w-4" />
           {compact && <span>Edit</span>}
@@ -367,7 +372,7 @@ export const MoviesPage: React.FC = () => {
           title="Delete"
           className={cn(
             buttonClass,
-            'hover:bg-rose-500/10 hover:text-rose-400',
+            'hover:bg-[#EF4444]/10 hover:text-[#ffb4ab]',
             compact ? 'h-9 flex-1 gap-2 px-3 text-xs font-semibold' : 'h-8 w-8'
           )}
         >
@@ -380,73 +385,80 @@ export const MoviesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase text-[#E50914]">Movie Management</p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">Movies</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Manage movie details, posters, release schedules, and catalog status for the admin portal.
-          </p>
-        </div>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={goToCreate}
-          disabled={loading || categoriesLoading || saving}
-          className="w-full sm:w-auto"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add Movie
-        </Button>
-      </section>
+      <AdminPageHeader
+        description="Manage movie details, posters, release schedules, and catalog status for the admin portal."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={() => navigate('/admin/movie-categories')}
+              className="w-full border-[#262E40] bg-[#1C2230] text-white hover:border-[#334155] hover:bg-[#232A3B] sm:w-auto"
+            >
+              Manage Categories
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={goToCreate}
+              disabled={loading || categoriesLoading || saving}
+              className="w-full bg-[#E50914] hover:bg-[#B20710] shadow-lg shadow-[#E50914]/20 sm:w-auto"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Add Movie
+            </Button>
+          </>
+        }
+      />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total Movies"
           value={stats.total}
           icon={Film}
-          tone="border-border bg-muted text-foreground"
+          tone="border-[#262E40] bg-[#151922] text-white"
         />
         <StatCard
           label="Now Showing"
           value={stats.nowShowing}
           icon={Clapperboard}
-          tone="border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+          tone="border-[#22C55E]/25 bg-[#22C55E]/15 text-[#4ae176]"
         />
         <StatCard
           label="Coming Soon"
           value={stats.comingSoon}
           icon={CalendarDays}
-          tone="border-amber-500/20 bg-amber-500/10 text-amber-400"
+          tone="border-[#F5B942]/25 bg-[#F5B942]/15 text-[#F5B942]"
         />
         <StatCard
           label="Inactive Movies"
           value={stats.inactive}
           icon={AlertCircle}
-          tone="border-rose-500/20 bg-rose-500/10 text-rose-400"
+          tone="border-[#EF4444]/25 bg-[#EF4444]/15 text-[#ffb4ab]"
         />
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-4">
+      <section className="rounded-xl border border-[#262E40] bg-[#1C2230] p-4">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by movie title..."
-              className="h-10 w-full rounded-lg border border-border bg-muted py-2 pl-10 pr-3 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20"
+              className="h-10 w-full rounded-lg border border-[#262E40] bg-[#0B0D12] py-2 pl-10 pr-3 text-sm text-white outline-none transition-all placeholder:text-[#64748B] focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="h-10 rounded-lg border border-border bg-muted px-3 text-sm text-foreground outline-none transition-all focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20"
+            className="h-10 rounded-lg border border-[#262E40] bg-[#0B0D12] px-3 text-sm text-white outline-none transition-all focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20 [color-scheme:dark]"
           >
-            <option value="ALL">All statuses</option>
+            <option value="ALL" className="bg-[#151922] text-white">All statuses</option>
             {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option key={option.value} value={option.value} className="bg-[#151922] text-white">
                 {option.label}
               </option>
             ))}
@@ -454,11 +466,11 @@ export const MoviesPage: React.FC = () => {
           <select
             value={genreFilter}
             onChange={(event) => setGenreFilter(event.target.value)}
-            className="h-10 rounded-lg border border-border bg-muted px-3 text-sm text-foreground outline-none transition-all focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20"
+            className="h-10 rounded-lg border border-[#262E40] bg-[#0B0D12] px-3 text-sm text-white outline-none transition-all focus:border-[#E50914] focus:ring-2 focus:ring-[#E50914]/20 [color-scheme:dark]"
           >
-            <option value="ALL">All genres</option>
+            <option value="ALL" className="bg-[#151922] text-white">All genres</option>
             {genreOptions.map((genre) => (
-              <option key={genre} value={genre}>
+              <option key={genre} value={genre} className="bg-[#151922] text-white">
                 {genre}
               </option>
             ))}
@@ -469,7 +481,7 @@ export const MoviesPage: React.FC = () => {
             size="md"
             onClick={clearFilters}
             disabled={!hasFilters}
-            className="h-10"
+            className="h-10 border-[#262E40] bg-[#151922] text-[#A0A7B4] hover:border-[#334155] hover:bg-[#232A3B] hover:text-white"
           >
             <X className="mr-2 h-4 w-4" />
             Clear filters
@@ -478,27 +490,27 @@ export const MoviesPage: React.FC = () => {
       </section>
 
       {loadError ? (
-        <section className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-6">
+        <section className="rounded-xl border border-[#EF4444]/25 bg-[#EF4444]/10 p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#ffb4ab]" />
               <div>
-                <h2 className="text-sm font-bold text-foreground">Unable to load movies</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{loadError}</p>
+                <h2 className="text-sm font-bold text-white">Unable to load movies</h2>
+                <p className="mt-1 text-sm text-[#A0A7B4]">{loadError}</p>
               </div>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => void loadMovies()}>
+            <Button type="button" variant="outline" size="sm" onClick={() => void loadMovies()} className="border-[#262E40] bg-[#151922] text-white hover:bg-[#232A3B]">
               <RefreshCw className="mr-2 h-4 w-4" />
               Retry
             </Button>
           </div>
         </section>
       ) : (
-        <section className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="border-b border-border px-4 py-3">
+        <section className="overflow-hidden rounded-xl border border-[#262E40] bg-[#1C2230]">
+          <div className="border-b border-[#262E40] bg-[#151922]/80 px-4 py-3">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-sm font-bold text-foreground">Movie Catalog</h2>
-              <p className="text-xs text-muted-foreground">
+              <h2 className="font-heading-display text-sm font-bold tracking-tight text-white">Movie Catalog</h2>
+              <p className="text-xs tabular-numeric text-[#A0A7B4]">
                 Showing {filteredMovies.length} of {movies.length} movies
               </p>
             </div>
@@ -508,20 +520,20 @@ export const MoviesPage: React.FC = () => {
             <div className="flex min-h-72 items-center justify-center">
               <div className="text-center">
                 <Spinner size="lg" />
-                <p className="mt-3 text-sm text-muted-foreground">Loading movies...</p>
+                <p className="mt-3 text-sm text-[#A0A7B4]">Loading movies...</p>
               </div>
             </div>
           ) : movies.length === 0 ? (
             <div className="flex min-h-72 items-center justify-center px-6 py-12 text-center">
               <div className="max-w-sm">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#262E40] bg-[#151922] text-[#64748B]">
                   <Film className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 text-base font-bold text-foreground">No movies yet</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <h3 className="mt-4 text-base font-bold text-white">No movies yet</h3>
+                <p className="mt-1 text-sm text-[#A0A7B4]">
                   Add your first movie to start building the catalog.
                 </p>
-                <Button type="button" variant="primary" size="sm" onClick={goToCreate} className="mt-4">
+                <Button type="button" variant="primary" size="sm" onClick={goToCreate} className="mt-4 bg-[#E50914] hover:bg-[#B20710]">
                   <Plus className="mr-2 h-4 w-4" />
                   Add Movie
                 </Button>
@@ -530,14 +542,14 @@ export const MoviesPage: React.FC = () => {
           ) : filteredMovies.length === 0 ? (
             <div className="flex min-h-72 items-center justify-center px-6 py-12 text-center">
               <div className="max-w-sm">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#262E40] bg-[#151922] text-[#64748B]">
                   <Search className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 text-base font-bold text-foreground">No matching movies</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <h3 className="mt-4 text-base font-bold text-white">No matching movies</h3>
+                <p className="mt-1 text-sm text-[#A0A7B4]">
                   Try another title, status, or genre filter.
                 </p>
-                <Button type="button" variant="outline" size="sm" onClick={clearFilters} className="mt-4">
+                <Button type="button" variant="outline" size="sm" onClick={clearFilters} className="mt-4 border-[#262E40] bg-[#151922] text-white hover:bg-[#232A3B]">
                   Clear filters
                 </Button>
               </div>
@@ -547,46 +559,50 @@ export const MoviesPage: React.FC = () => {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-border bg-muted/40">
-                      <th className="min-w-[280px] px-4 py-3 text-[11px] font-bold uppercase text-muted-foreground">
+                    <tr className="border-b border-[#262E40] bg-[#151922]">
+                      <th className="min-w-[280px] px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                         Movie
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase text-muted-foreground">
+                      <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                         Genre
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase text-muted-foreground">
+                      <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                         Duration
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase text-muted-foreground">
+                      <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                         Release Date
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-bold uppercase text-muted-foreground">
+                      <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                         Status
                       </th>
-                      <th className="px-4 py-3 text-right text-[11px] font-bold uppercase text-muted-foreground">
+                      <th className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                         Actions
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredMovies.map((movie) => (
-                      <tr key={movie.id} className="border-b border-border last:border-b-0 hover:bg-muted/35">
+                      <tr key={movie.id} className="border-b border-[#262E40] transition-colors last:border-b-0 hover:bg-[#232A3B]">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <PosterThumbnail src={movie.posterUrl} title={movie.title} />
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-bold text-foreground">{movie.title}</p>
-                              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                {movie.language || 'No language'} | {categoryNameById.get(movie.categoryId) || 'No category'}
+                              <p className="truncate text-sm font-bold text-white">{movie.title}</p>
+                              <p className="mt-0.5 truncate text-xs text-[#A0A7B4]">
+                                {movie.language || 'No language'} · {categoryNameById.get(movie.categoryId) || 'No category'}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-foreground">{movie.genre || 'Not set'}</td>
-                        <td className="px-4 py-3 text-sm text-muted-foreground">
+                        <td className="px-4 py-3 text-sm text-white">
+                          <span className="inline-flex rounded-md border border-[#262E40] bg-[#151922] px-2 py-0.5 text-xs font-medium text-[#A0A7B4]">
+                            {movie.genre || 'Not set'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-sm tabular-numeric text-[#A0A7B4]">
                           {movie.durationMinutes ? `${movie.durationMinutes} min` : 'Not set'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-muted-foreground">
+                        <td className="px-4 py-3 text-sm tabular-numeric text-[#A0A7B4]">
                           {formatDate(movie.releaseDate)}
                         </td>
                         <td className="px-4 py-3">
@@ -601,28 +617,28 @@ export const MoviesPage: React.FC = () => {
                 </table>
               </div>
 
-              <div className="divide-y divide-border md:hidden">
+              <div className="divide-y divide-[#262E40] md:hidden">
                 {filteredMovies.map((movie) => (
                   <article key={movie.id} className="p-4">
                     <div className="flex gap-3">
                       <PosterThumbnail src={movie.posterUrl} title={movie.title} large />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-sm font-bold leading-5 text-foreground">{movie.title}</h3>
+                          <h3 className="text-sm font-bold leading-5 text-white">{movie.title}</h3>
                           <Badge variant={statusVariant(movie.status)} size="sm" className="shrink-0">
                             {normalizeStatus(movie.status)}
                           </Badge>
                         </div>
-                        <div className="mt-3 grid gap-2 text-xs text-muted-foreground">
+                        <div className="mt-3 grid gap-2 text-xs text-[#A0A7B4]">
                           <span className="inline-flex items-center gap-2">
                             <Film className="h-3.5 w-3.5" />
                             {movie.genre || 'Not set'}
                           </span>
-                          <span className="inline-flex items-center gap-2">
+                          <span className="inline-flex items-center gap-2 tabular-numeric">
                             <Clock className="h-3.5 w-3.5" />
                             {movie.durationMinutes ? `${movie.durationMinutes} min` : 'Not set'}
                           </span>
-                          <span className="inline-flex items-center gap-2">
+                          <span className="inline-flex items-center gap-2 tabular-numeric">
                             <CalendarDays className="h-3.5 w-3.5" />
                             {formatDate(movie.releaseDate)}
                           </span>

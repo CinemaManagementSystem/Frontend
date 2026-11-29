@@ -91,12 +91,12 @@ export const DateSelector: React.FC<DateSelectorProps> = ({
                   aria-label={`${d.isToday ? `${t.home.today}, ` : ''}${d.dayName} ${d.monthName} ${d.dayNum}${d.hasShowtimes ? ', screenings available' : ', no upcoming screenings'}`}
                   className={cn(
                     variant === 'home'
-                      ? 'snap-start flex min-h-[82px] min-w-[130px] md:min-w-[155px] shrink-0 flex-col items-center justify-center gap-[2px] rounded-xl border transition-all duration-200 cursor-pointer px-4 py-2.5'
+                      ? 'snap-start flex min-h-[78px] min-w-[120px] md:min-w-[144px] shrink-0 flex-col items-center justify-center gap-[2px] rounded-xl border transition-all duration-200 cursor-pointer px-4 py-2.5'
                       : 'date-card min-h-[76px] min-w-[112px] sm:min-h-[92px] sm:min-w-[148px]',
                     variant === 'home'
                       ? active
-                        ? 'border-[var(--primary)] bg-[var(--primary)]/10 font-bold text-foreground shadow-[0_0_20px_rgba(225,29,46,0.25)]'
-                        : 'border-border bg-card/60 text-muted-foreground hover:border-foreground/30 hover:bg-accent/10 hover:text-foreground'
+                        ? 'border-[#E50914] bg-[#282a2f] font-bold text-[#e2e2e9] shadow-[0_0_20px_rgba(229,9,20,0.28)]'
+                        : 'border-[#303847] bg-[#1a1b21] text-[#94a3b8] hover:border-[#f9bc45]/50 hover:bg-[#282a2f]/60 hover:text-[#e2e2e9]'
                       : active ? 'date-card-selected' : 'date-card-unselected'
                   )}
                 >

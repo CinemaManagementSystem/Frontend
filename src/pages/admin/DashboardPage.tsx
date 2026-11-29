@@ -48,6 +48,7 @@ import { seatService } from '@/services/seatService';
 import { showService } from '@/services/showService';
 import { Badge } from '@/components/ui/Badge/Badge';
 import { Button } from '@/components/ui/Button/Button';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { formatCurrency, formatDate, formatDateTime } from '@/utils/formatDate';
 import { cn } from '@/lib/utils';
 
@@ -798,54 +799,80 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-foreground tracking-tight">Overview &amp; Analytics</h2>
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-            <CalendarDays className="w-3.5 h-3.5" />
-            {formatDate(new Date())}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Live System
-          </div>
-          <Button size="sm" onClick={() => navigate('/admin/movies/create')}>
-            <Plus className="w-4 h-4 mr-1.5" />
-            Add Movie
-          </Button>
-        </div>
-      </div>
+      <AdminPageHeader
+        description={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-2 font-semibold text-[#4ae176]">
+              <span className="h-2 w-2 rounded-full bg-[#4ae176] motion-safe:animate-pulse" aria-hidden="true" />
+              Active Operational Cycle
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
+              {formatDate(new Date())} · {activeScreensList.length} Active Screens
+            </span>
+          </span>
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => navigate('/admin/shows')}
+              className="w-full border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B] sm:w-auto"
+            >
+              <CalendarClock className="mr-1.5 h-4 w-4 text-[#F5B942]" />
+              Manage Shows
+            </Button>
+            <Button
+              size="md"
+              onClick={() => navigate('/admin/movies/create')}
+              className="w-full bg-[#E50914] text-white shadow-lg shadow-[#E50914]/20 hover:bg-[#B20710] sm:w-auto"
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Add Movie
+            </Button>
+          </>
+        }
+      />
 
       {/* 1. KPI Cards Row (5 Cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {cards.map((stat) => {
           const Icon = stat.icon;
           const TrendIcon = stat.positive ? TrendingUp : TrendingDown;
           return (
             <div
               key={stat.key}
-              className="p-4 rounded-xl bg-card border border-border space-y-3 shadow-sm hover:border-[#E50914]/40 transition-colors"
+              className="space-y-3 rounded-xl border border-[#262E40] bg-[#1C2230] p-4 shadow-sm transition-colors hover:border-[#E50914]/50"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground truncate">{stat.title}</span>
-                <div className={cn('w-8 h-8 rounded-lg border flex items-center justify-center shrink-0', stat.iconBg)}>
-                  <Icon className={cn('w-4 h-4', stat.iconClass)} />
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-[11px] font-bold uppercase tracking-wider text-[#A0A7B4]">
+                  {stat.title}
+                </span>
+                <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border', stat.iconBg)}>
+                  <Icon className={cn('h-4 w-4', stat.iconClass)} />
                 </div>
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground tracking-tight truncate">{stat.value}</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 truncate" title={stat.sub}>{stat.sub}</p>
+                <p className="tabular-numeric truncate font-heading-display text-3xl font-extrabold tracking-tight text-white">
+                  {stat.value}
+                </p>
+                <p className="mt-1 truncate text-[11px] text-[#A0A7B4]" title={stat.sub}>
+                  {stat.sub}
+                </p>
               </div>
-              <div className="flex items-center justify-between pt-1.5 border-t border-border">
-                <span className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground truncate">
-                  <TrendIcon className={cn('w-3 h-3 shrink-0', stat.positive ? 'text-emerald-500' : 'text-rose-500')} />
+              <div className="flex items-center justify-between border-t border-[#262E40] pt-2">
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1 truncate rounded-full px-2 py-0.5 text-[10px] font-bold',
+                    stat.positive ? 'bg-[#22C55E]/15 text-[#4ae176]' : 'bg-[#EF4444]/15 text-[#ffb4ab]',
+                  )}
+                >
+                  <TrendIcon className="h-3 w-3 shrink-0" />
                   {stat.deltaText}
                 </span>
                 {/* Sparkline */}
-                <svg viewBox="0 0 40 18" className="w-14 h-5 shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 40 18" className="h-5 w-14 shrink-0" aria-hidden="true">
                   <polyline
                     points={stat.spark.map((v, i) => `${(i / (stat.spark.length - 1)) * 38} ${14 - (v / 12) * 12}`).join(' ')}
                     fill="none"
@@ -853,7 +880,7 @@ export const DashboardPage: React.FC = () => {
                     strokeWidth="1.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className={stat.positive ? 'text-emerald-500' : 'text-rose-500'}
+                    className={stat.positive ? 'text-[#4ae176]' : 'text-[#EF4444]'}
                   />
                 </svg>
               </div>
@@ -863,31 +890,36 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Row 2: Revenue Chart (2 cols) & Booking Status Breakdown (1 col) */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-3">
         {/* 2. Dual-Axis Revenue & Bookings Combo Chart */}
-        <div className="xl:col-span-2 min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
+        <div className="min-w-0 space-y-4 rounded-xl border border-[#262E40] bg-[#1C2230] p-5 xl:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-foreground tracking-tight">Box Office Revenue &amp; Bookings</h3>
-                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#E50914]/10 text-[#E50914] border border-[#E50914]/20">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#A0A7B4]">
+                Box Office &amp; Transactions
+              </span>
+              <div className="mt-0.5 flex items-center gap-2">
+                <h3 className="font-heading-display text-base font-bold tracking-tight text-white">
+                  Box Office Revenue &amp; Bookings Velocity
+                </h3>
+                <span className="rounded border border-[#E50914]/30 bg-[#E50914]/15 px-2 py-0.5 text-[10px] font-semibold text-[#ffb4aa]">
                   Dual-Axis
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="mt-0.5 text-xs text-[#A0A7B4]">
                 {RANGES.find((r) => r.value === range)?.description ?? 'Revenue & bookings overview'}
               </p>
             </div>
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-muted border border-border">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#262E40] bg-[#0B0D12] p-1">
               {RANGES.map((r) => (
                 <button
                   key={r.value}
                   onClick={() => setRange(r.value)}
                   className={cn(
-                    'px-2.5 py-1 rounded-md text-xs font-semibold transition-colors',
+                    'rounded-md px-2.5 py-1 text-xs font-semibold transition-colors',
                     range === r.value
-                      ? 'bg-[#E50914] text-white'
-                      : 'text-muted-foreground hover:text-foreground',
+                      ? 'bg-[#E50914] text-white shadow-sm'
+                      : 'text-[#A0A7B4] hover:text-white',
                   )}
                 >
                   {r.label}
@@ -900,22 +932,26 @@ export const DashboardPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
             <div className="flex items-center gap-6">
               <div>
-                <p className="text-xl font-bold text-foreground tracking-tight">{formatCurrency(chartTotal)}</p>
-                <p className="text-[11px] text-muted-foreground">Total Period Revenue</p>
+                <p className="tabular-numeric font-heading-display text-2xl font-extrabold tracking-tight text-white">
+                  {formatCurrency(chartTotal)}
+                </p>
+                <p className="text-[11px] text-[#A0A7B4]">Total Period Revenue</p>
               </div>
-              <div className="h-8 w-px bg-border" />
+              <div className="h-8 w-px bg-[#262E40]" />
               <div>
-                <p className="text-xl font-bold text-cyan-400 tracking-tight">{chartTotalBookings}</p>
-                <p className="text-[11px] text-muted-foreground">Total Bookings</p>
+                <p className="tabular-numeric font-heading-display text-2xl font-extrabold tracking-tight text-cyan-400">
+                  {chartTotalBookings}
+                </p>
+                <p className="text-[11px] text-[#A0A7B4]">Total Bookings</p>
               </div>
             </div>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <span className="w-3 h-3 rounded-sm bg-[#E50914]" />
+            <div className="flex items-center gap-4 text-xs text-[#A0A7B4]">
+              <span className="flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-sm bg-[#E50914]" />
                 Revenue (Left Axis)
               </span>
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <span className="w-3 h-1 bg-[#38bdf8] rounded-full" />
+              <span className="flex items-center gap-1.5">
+                <span className="h-1 w-3 rounded-full bg-[#38bdf8]" />
                 Bookings (Right Axis)
               </span>
             </div>
@@ -924,29 +960,29 @@ export const DashboardPage: React.FC = () => {
           {chartData.length === 0 ? (
             <EmptyState title="No revenue data" hint="Add confirmed bookings to see the chart." />
           ) : (
-            <div className="w-full h-64 pt-2">
+            <div className="h-64 w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={chartData} margin={{ top: 12, right: 12, left: -8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#262E40" vertical={false} />
                   <XAxis
                     dataKey="label"
-                    stroke="#71717a"
+                    stroke="#A0A7B4"
                     fontSize={11}
                     tickLine={false}
-                    axisLine={{ stroke: '#27272a' }}
+                    axisLine={{ stroke: '#262E40' }}
                   />
                   <YAxis
                     yAxisId="revenue"
-                    stroke="#71717a"
+                    stroke="#A0A7B4"
                     fontSize={10}
                     tickLine={false}
-                    axisLine={{ stroke: '#27272a' }}
+                    axisLine={{ stroke: '#262E40' }}
                     tickFormatter={(val) => `$${val >= 1000 ? `${(val / 1000).toFixed(1)}k` : val}`}
                   />
                   <YAxis
                     yAxisId="count"
                     orientation="right"
-                    stroke="#71717a"
+                    stroke="#A0A7B4"
                     fontSize={10}
                     tickLine={false}
                     axisLine={false}
@@ -967,7 +1003,7 @@ export const DashboardPage: React.FC = () => {
                     dataKey="count"
                     stroke="#38bdf8"
                     strokeWidth={2.5}
-                    dot={{ r: 3, fill: '#38bdf8', stroke: '#09090b', strokeWidth: 1.5 }}
+                    dot={{ r: 3, fill: '#38bdf8', stroke: '#0B0D12', strokeWidth: 1.5 }}
                     activeDot={{ r: 5, fill: '#38bdf8' }}
                     name="Bookings"
                   />
@@ -978,16 +1014,22 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 5. Booking Status Breakdown (Donut Chart) */}
-        <div className="min-w-0 p-5 rounded-xl bg-card border border-border space-y-4 flex flex-col justify-between">
+        <div className="flex min-w-0 flex-col justify-between space-y-4 rounded-xl border border-[#262E40] bg-[#1C2230] p-5">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-foreground tracking-tight">Booking Breakdown</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Status distribution</p>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#A0A7B4]">
+                Fulfillment Status
+              </span>
+              <h3 className="mt-0.5 font-heading-display text-base font-bold tracking-tight text-white">
+                Booking Breakdown
+              </h3>
             </div>
-            <Ticket className="w-4 h-4 text-muted-foreground" />
+            <span className="tabular-numeric rounded-full border border-[#22C55E]/30 bg-[#22C55E]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#4ae176]">
+              {statusBreakdown.total} Total
+            </span>
           </div>
 
-          <div className="relative w-full h-44 flex items-center justify-center">
+          <div className="relative flex h-44 w-full items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -1000,31 +1042,33 @@ export const DashboardPage: React.FC = () => {
                   dataKey="value"
                 >
                   {statusBreakdown.data.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} stroke="#18181b" strokeWidth={2} />
+                    <Cell key={`cell-${index}`} fill={entry.color} stroke="#1C2230" strokeWidth={2} />
                   ))}
                 </Pie>
                 <Tooltip content={<CustomPieTooltip />} />
               </PieChart>
             </ResponsiveContainer>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-xl font-bold text-foreground">{statusBreakdown.total}</span>
-              <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Total</span>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span className="tabular-numeric font-heading-display text-2xl font-extrabold text-white">
+                {statusBreakdown.total}
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A0A7B4]">Bookings</span>
             </div>
           </div>
 
           {/* Status Breakdown Badges */}
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border">
+          <div className="grid grid-cols-3 gap-2 border-t border-[#262E40] pt-3">
             {statusBreakdown.data.map((item) => (
               <div
                 key={item.name}
-                className="flex flex-col items-center p-2 rounded-lg bg-muted/30 border border-border text-center"
+                className="flex flex-col items-center rounded-lg border border-[#262E40] bg-[#151922] p-2.5 text-center"
               >
-                <div className="flex items-center gap-1.5 mb-0.5">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                  <span className="text-[11px] font-medium text-muted-foreground truncate">{item.name}</span>
+                <div className="mb-0.5 flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
+                  <span className="truncate text-[10px] font-bold uppercase text-[#A0A7B4]">{item.name}</span>
                 </div>
-                <span className="text-sm font-bold text-foreground">{item.value}</span>
-                <span className="text-[10px] text-muted-foreground">{item.percent}%</span>
+                <span className="tabular-numeric font-heading-display text-base font-bold text-white">{item.value}</span>
+                <span className="tabular-numeric text-[10px] text-[#A0A7B4]">{item.percent}%</span>
               </div>
             ))}
           </div>
@@ -1032,38 +1076,43 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Row 3: Screen Occupancy (Heatmap / List) (2 cols) & Top Movies by Revenue (1 col) */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-3">
         {/* 3. Screen Occupancy Heatmap & List */}
-        <div className="xl:col-span-2 min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
+        <div className="min-w-0 space-y-4 rounded-xl border border-[#262E40] bg-[#1C2230] p-5 xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-foreground tracking-tight">Screen Occupancy</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#A0A7B4]">
+                Real-Time Capacity Grid
+              </span>
+              <h3 className="mt-0.5 font-heading-display text-base font-bold tracking-tight text-white">
+                Screen Occupancy
+              </h3>
+              <p className="mt-0.5 text-xs text-[#A0A7B4]">
                 {occupancyView === 'heatmap' ? 'Live slot-by-slot capacity heatmap' : 'Current screening fill rates'}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <div className="flex items-center p-0.5 rounded-lg bg-muted border border-border text-xs">
+              <div className="flex items-center rounded-lg border border-[#262E40] bg-[#0B0D12] p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setOccupancyView('heatmap')}
                   className={cn(
-                    'flex items-center gap-1 px-2.5 py-1 rounded-md font-semibold transition-colors',
-                    occupancyView === 'heatmap' ? 'bg-[#E50914] text-white' : 'text-muted-foreground hover:text-foreground',
+                    'flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold transition-colors',
+                    occupancyView === 'heatmap' ? 'bg-[#E50914] text-white' : 'text-[#A0A7B4] hover:text-white',
                   )}
                 >
-                  <Grid3X3 className="w-3 h-3" />
+                  <Grid3X3 className="h-3 w-3" />
                   Heatmap
                 </button>
                 <button
                   type="button"
                   onClick={() => setOccupancyView('list')}
                   className={cn(
-                    'flex items-center gap-1 px-2.5 py-1 rounded-md font-semibold transition-colors',
-                    occupancyView === 'list' ? 'bg-[#E50914] text-white' : 'text-muted-foreground hover:text-foreground',
+                    'flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold transition-colors',
+                    occupancyView === 'list' ? 'bg-[#E50914] text-white' : 'text-[#A0A7B4] hover:text-white',
                   )}
                 >
-                  <List className="w-3 h-3" />
+                  <List className="h-3 w-3" />
                   List
                 </button>
               </div>
@@ -1074,7 +1123,7 @@ export const DashboardPage: React.FC = () => {
             <EmptyState title="Loading occupancy" hint="Fetching screening and seat fill rates." />
           ) : occupancyError || bookingsError ? (
             <div className="space-y-3 rounded-lg border border-rose-500/20 bg-rose-500/5 p-3">
-              <p className="text-xs text-rose-500">{occupancyError ?? bookingsError}</p>
+              <p className="text-xs text-rose-400">{occupancyError ?? bookingsError}</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -1090,28 +1139,28 @@ export const DashboardPage: React.FC = () => {
             <EmptyState title="No active screens" hint="Screens will appear here when configured." />
           ) : occupancyView === 'heatmap' ? (
             /* Heatmap Matrix */
-            <div className="space-y-3 overflow-x-auto w-full max-w-full min-w-0 pb-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-              <table className="w-full border-collapse min-w-[540px]">
+            <div className="w-full max-w-full min-w-0 space-y-3 overflow-x-auto pb-2 scrollbar-thin">
+              <table className="w-full min-w-[540px] border-collapse">
                 <thead>
-                  <tr>
-                    <th className="text-left text-[11px] font-semibold text-muted-foreground pb-2 w-32">
+                  <tr className="border-b border-[#262E40]">
+                    <th className="w-36 pb-2.5 text-left text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                       Screen / Hall
                     </th>
                     {TIME_SLOTS.map((slot) => (
-                      <th key={slot.label} className="text-center text-[10px] font-semibold text-muted-foreground pb-2 px-1">
+                      <th key={slot.label} className="px-1 pb-2.5 text-center text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
                         {slot.label}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/50">
+                <tbody className="divide-y divide-[#262E40]/60">
                   {activeScreensList.map((screen) => {
                     const screenRows = occupancy.filter((o) => o.screenId === screen.id);
                     return (
-                      <tr key={screen.id} className="hover:bg-muted/20 transition-colors">
+                      <tr key={screen.id} className="transition-colors hover:bg-[#151922]/60">
                         <td className="py-2 pr-3">
-                          <p className="text-xs font-bold text-foreground truncate">{screen.name}</p>
-                          <span className="text-[10px] text-muted-foreground">{screen.screenType}</span>
+                          <p className="truncate text-xs font-bold text-white">{screen.name}</p>
+                          <span className="text-[10px] font-semibold text-[#F5B942]">{screen.screenType}</span>
                         </td>
                         {TIME_SLOTS.map((slot) => {
                           const matchedShow = screenRows.find(
@@ -1122,35 +1171,35 @@ export const DashboardPage: React.FC = () => {
                             <td key={slot.label} className="p-1 text-center">
                               <div
                                 className={cn(
-                                  'relative group h-11 rounded-lg border flex flex-col items-center justify-center p-1 transition-all cursor-pointer',
+                                  'group relative flex h-11 cursor-pointer flex-col items-center justify-center rounded-lg border p-1 transition-all',
                                   matchedShow
                                     ? percent >= 75
-                                      ? 'bg-[#E50914] border-red-500 text-white font-bold shadow-sm shadow-red-500/30 hover:brightness-110'
+                                      ? 'border-[#E50914] bg-[#E50914] font-bold text-white shadow-sm shadow-red-500/30 hover:brightness-110'
                                       : percent >= 50
-                                      ? 'bg-[#E50914]/70 border-red-500/60 text-white font-semibold hover:bg-[#E50914]/80'
+                                      ? 'border-[#E50914]/60 bg-[#E50914]/70 font-semibold text-white hover:bg-[#E50914]/80'
                                       : percent >= 25
-                                      ? 'bg-[#E50914]/40 border-red-500/40 text-rose-100 font-medium hover:bg-[#E50914]/50'
-                                      : 'bg-[#E50914]/15 border-red-500/20 text-rose-300 hover:bg-[#E50914]/25'
-                                    : 'bg-muted/20 border-dashed border-border/40 text-muted-foreground/30 hover:bg-muted/40',
+                                      ? 'border-[#E50914]/40 bg-[#E50914]/40 font-medium text-rose-100 hover:bg-[#E50914]/50'
+                                      : 'border-[#E50914]/25 bg-[#E50914]/15 text-rose-300 hover:bg-[#E50914]/25'
+                                    : 'border-dashed border-[#262E40] bg-[#151922]/50 text-[#A0A7B4]/30 hover:bg-[#151922]',
                                 )}
                               >
                                 {matchedShow ? (
                                   <>
-                                    <span className="text-xs font-bold leading-tight">{percent}%</span>
-                                    <span className="text-[9px] opacity-80 leading-none">
+                                    <span className="tabular-numeric text-xs font-bold leading-tight">{percent}%</span>
+                                    <span className="tabular-numeric text-[9px] leading-none opacity-80">
                                       {matchedShow.occupied}/{matchedShow.capacity}
                                     </span>
                                     {/* Hover Tooltip */}
-                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex flex-col gap-1 w-48 p-2.5 rounded-lg bg-popover/95 backdrop-blur-md border border-border shadow-2xl text-left z-30 pointer-events-none">
-                                      <p className="text-xs font-bold text-foreground truncate">{matchedShow.movieTitle}</p>
-                                      <p className="text-[10px] text-muted-foreground">{screen.name} · {screen.screenType}</p>
-                                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/60">
-                                        <span className="text-muted-foreground">Fill Rate:</span>
-                                        <span className={cn('font-bold', percent >= 75 ? 'text-rose-500' : 'text-emerald-500')}>
+                                    <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-48 -translate-x-1/2 flex-col gap-1 rounded-lg border border-[#262E40] bg-[#151922]/95 p-2.5 text-left shadow-2xl backdrop-blur-md group-hover:flex">
+                                      <p className="truncate text-xs font-bold text-white">{matchedShow.movieTitle}</p>
+                                      <p className="text-[10px] text-[#A0A7B4]">{screen.name} · {screen.screenType}</p>
+                                      <div className="flex items-center justify-between border-t border-[#262E40] pt-1 text-[11px]">
+                                        <span className="text-[#A0A7B4]">Fill Rate:</span>
+                                        <span className={cn('tabular-numeric font-bold', percent >= 75 ? 'text-[#ffb4ab]' : 'text-[#4ae176]')}>
                                           {percent}% ({matchedShow.occupied}/{matchedShow.capacity})
                                         </span>
                                       </div>
-                                      <p className="text-[10px] text-muted-foreground">Slot: {slot.fullLabel}</p>
+                                      <p className="text-[10px] text-[#A0A7B4]">Slot: {slot.fullLabel}</p>
                                     </div>
                                   </>
                                 ) : (
@@ -1167,58 +1216,58 @@ export const DashboardPage: React.FC = () => {
               </table>
 
               {/* Heatmap Legend */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#262E40] pt-3 text-[11px] text-[#A0A7B4]">
                 <span>Fill rate scale:</span>
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-[#E50914]/15 border border-red-500/20" /> &lt;25%
+                    <span className="h-2.5 w-2.5 rounded border border-[#E50914]/25 bg-[#E50914]/15" /> &lt;25%
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-[#E50914]/40 border border-red-500/40" /> 25-50%
+                    <span className="h-2.5 w-2.5 rounded border border-[#E50914]/40 bg-[#E50914]/40" /> 25-50%
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-[#E50914]/70 border border-red-500/60" /> 50-75%
+                    <span className="h-2.5 w-2.5 rounded border border-[#E50914]/60 bg-[#E50914]/70" /> 50-75%
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2.5 h-2.5 rounded bg-[#E50914] border border-red-500" /> &ge;75%
+                    <span className="h-2.5 w-2.5 rounded border border-[#E50914] bg-[#E50914]" /> &ge;75%
                   </span>
                 </div>
               </div>
             </div>
           ) : (
             /* List View */
-            <div className="space-y-3 max-h-[320px] overflow-y-auto pr-1">
+            <div className="max-h-[320px] space-y-3 overflow-y-auto pr-1">
               {occupancy.map((o, idx) => {
                 const nearFull = o.percent >= 85;
                 return (
                   <div
                     key={`${o.hall}-${o.nextTime}-${idx}`}
-                    className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border"
+                    className="space-y-1.5 rounded-lg border border-[#262E40] bg-[#151922] p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-foreground truncate">{o.hall}</span>
+                      <span className="truncate text-xs font-bold text-white">{o.hall}</span>
                       <Badge variant={nearFull ? 'warning' : 'primary'} size="sm">{o.format}</Badge>
                     </div>
-                    <p className="text-[11px] text-muted-foreground truncate">{o.movieTitle}</p>
+                    <p className="truncate text-[11px] text-[#A0A7B4]">{o.movieTitle}</p>
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-muted-foreground">
+                      <span className="tabular-numeric text-[#A0A7B4]">
                         {o.occupied} / {o.capacity} seats
                       </span>
-                      <span className={cn('font-bold', nearFull ? 'text-rose-500' : 'text-emerald-500')}>
+                      <span className={cn('tabular-numeric font-bold', nearFull ? 'text-[#ffb4ab]' : 'text-[#4ae176]')}>
                         {o.percent}%
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-black/30 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0B0D12]">
                       <div
                         style={{ width: `${o.percent}%` }}
                         className={cn(
                           'h-full rounded-full',
-                          nearFull ? 'bg-rose-500' : o.percent >= 60 ? 'bg-amber-500' : 'bg-emerald-500',
+                          nearFull ? 'bg-[#E50914]' : o.percent >= 60 ? 'bg-[#F5B942]' : 'bg-[#22C55E]',
                         )}
                       />
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                      <CalendarClock className="w-3 h-3" />
+                    <div className="flex items-center gap-1 text-[10px] text-[#A0A7B4]">
+                      <CalendarClock className="h-3 w-3" />
                       Next show {o.nextTime}
                     </div>
                   </div>
@@ -1227,70 +1276,79 @@ export const DashboardPage: React.FC = () => {
             </div>
           )}
 
-          <Button variant="outline" size="sm" className="w-full" onClick={() => navigate('/admin/shows')}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full border-[#262E40] bg-[#151922] text-white hover:bg-[#232A3B]"
+            onClick={() => navigate('/admin/shows')}
+          >
             Manage Shows &amp; Timetable
-            <ArrowRight className="w-4 h-4 ml-1.5" />
+            <ArrowRight className="ml-1.5 h-4 w-4 text-[#E50914]" />
           </Button>
         </div>
 
         {/* 4. Top Movies by Revenue Ranking */}
-        <div className="min-w-0 p-5 rounded-xl bg-card border border-border space-y-4 flex flex-col justify-between">
+        <div className="flex min-w-0 flex-col justify-between space-y-4 rounded-xl border border-[#262E40] bg-[#1C2230] p-5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-amber-500" />
+            <div className="flex items-center gap-2.5">
+              <Trophy className="h-4 w-4 text-[#F5B942]" />
               <div>
-                <h3 className="text-sm font-bold text-foreground tracking-tight">Top Movies by Revenue</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">Box office ranking</p>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#A0A7B4]">
+                  Ranked Box Office
+                </span>
+                <h3 className="font-heading-display text-base font-bold tracking-tight text-white">
+                  Top Movies by Revenue
+                </h3>
               </div>
             </div>
-            <Film className="w-4 h-4 text-muted-foreground" />
+            <Film className="h-4 w-4 text-[#A0A7B4]" />
           </div>
 
           {topMovies.length === 0 ? (
             <EmptyState title="No movie revenue yet" hint="Confirmed bookings will calculate ranking." />
           ) : (
-            <div className="space-y-3.5 my-auto">
+            <div className="my-auto space-y-3.5">
               {topMovies.map((movie, index) => {
                 const percent = Math.round((movie.revenue / maxMovieRevenue) * 100);
                 const isFirst = index === 0;
                 return (
                   <div key={movie.id} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex min-w-0 items-center gap-2">
                         <span
                           className={cn(
-                            'w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0',
+                            'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
                             index === 0
-                              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                              ? 'border border-[#F5B942]/50 bg-[#F5B942]/20 text-[#F5B942]'
                               : index === 1
-                              ? 'bg-slate-300/20 text-slate-300 border border-slate-300/40'
+                              ? 'border border-slate-300/40 bg-slate-300/20 text-slate-300'
                               : index === 2
-                              ? 'bg-amber-700/20 text-amber-600 border border-amber-700/40'
-                              : 'bg-muted text-muted-foreground',
+                              ? 'border border-amber-700/40 bg-amber-700/20 text-amber-500'
+                              : 'bg-[#151922] text-[#A0A7B4]',
                           )}
                         >
                           {index + 1}
                         </span>
-                        <span className="font-semibold text-foreground truncate max-w-[160px]" title={movie.title}>
+                        <span className="max-w-[160px] truncate font-semibold text-white" title={movie.title}>
                           {movie.title}
                         </span>
                       </div>
-                      <div className="text-right shrink-0">
-                        <span className={cn('font-bold', isFirst ? 'text-[#E50914]' : 'text-foreground')}>
+                      <div className="shrink-0 text-right">
+                        <span className={cn('tabular-numeric font-bold', isFirst ? 'text-[#F5B942]' : 'text-white')}>
                           {formatCurrency(movie.revenue)}
                         </span>
-                        <span className="text-[10px] text-muted-foreground block">
+                        <span className="tabular-numeric block text-[10px] text-[#A0A7B4]">
                           {movie.bookingsCount} booking{movie.bookingsCount > 1 ? 's' : ''}
                         </span>
                       </div>
                     </div>
                     {/* Horizontal progress bar */}
-                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#151922]">
                       <div
                         style={{ width: `${percent}%` }}
                         className={cn(
                           'h-full rounded-full transition-all',
-                          isFirst ? 'bg-gradient-to-r from-[#E50914] to-red-500' : 'bg-red-500/60',
+                          isFirst ? 'bg-gradient-to-r from-[#F5B942] to-[#E50914]' : 'bg-[#E50914]/75',
                         )}
                       />
                     </div>
@@ -1300,54 +1358,59 @@ export const DashboardPage: React.FC = () => {
             </div>
           )}
 
-          <Button variant="outline" size="sm" className="w-full" onClick={() => navigate('/admin/movies')}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full border-[#262E40] bg-[#151922] text-white hover:bg-[#232A3B]"
+            onClick={() => navigate('/admin/movies')}
+          >
             View All Movies
-            <ArrowRight className="w-4 h-4 ml-1.5" />
+            <ArrowRight className="ml-1.5 h-4 w-4 text-[#E50914]" />
           </Button>
         </div>
       </div>
 
       {/* Row 4: Needs Attention (1 col) & Recent Activity (2 cols) */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-3">
         {/* 6. Needs Attention with Dynamic Rules */}
-        <div className="min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
+        <div className="min-w-0 space-y-4 rounded-xl border border-[#262E40] bg-[#1C2230] p-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-500" />
-              <h3 className="text-sm font-bold text-foreground tracking-tight">Needs Attention</h3>
+              <span className="h-2 w-2 rounded-full bg-[#E50914]" />
+              <h3 className="font-heading-display text-base font-bold tracking-tight text-white">Needs Attention</h3>
             </div>
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-muted border border-border text-muted-foreground">
+            <span className="tabular-numeric rounded-full border border-[#E50914]/30 bg-[#E50914]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#ffb4aa]">
               {alerts.filter((a) => a.level !== 'info').length} alerts
             </span>
           </div>
 
-          <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+          <div className="max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
             {alerts.map((a, i) => (
               <div
                 key={i}
                 className={cn(
-                  'flex items-start gap-2.5 p-3 rounded-lg border text-xs',
-                  a.level === 'danger' && 'bg-rose-500/10 border-rose-500/25',
-                  a.level === 'warning' && 'bg-amber-500/10 border-amber-500/25',
-                  a.level === 'info' && 'bg-muted/40 border-border',
+                  'flex items-start gap-2.5 rounded-lg border p-3 text-xs',
+                  a.level === 'danger' && 'border-rose-500/30 bg-rose-500/10',
+                  a.level === 'warning' && 'border-[#F5B942]/30 bg-[#F5B942]/10',
+                  a.level === 'info' && 'border-[#262E40] bg-[#151922]',
                 )}
               >
                 {a.level === 'danger' ? (
-                  <AlertTriangle className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#EF4444]" />
                 ) : a.level === 'warning' ? (
-                  <AlertTriangle className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F5B942]" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4ae176]" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-foreground leading-snug">{a.text}</p>
+                  <p className="font-medium leading-snug text-white">{a.text}</p>
                   {a.url && (
                     <button
                       type="button"
                       onClick={() => navigate(a.url!)}
-                      className="text-[11px] font-semibold text-[#E50914] hover:underline mt-1 inline-flex items-center gap-1"
+                      className="mt-1.5 inline-flex items-center gap-1 rounded bg-[#E50914]/15 px-2 py-0.5 text-[11px] font-bold text-[#ffb4aa] transition-colors hover:bg-[#E50914] hover:text-white"
                     >
-                      Resolve now <ArrowRight className="w-3 h-3" />
+                      Resolve now <ArrowRight className="h-3 w-3" />
                     </button>
                   )}
                 </div>
@@ -1357,62 +1420,64 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 7. Recent Activity with Status Filter & Colored Amount */}
-        <div className="xl:col-span-2 min-w-0 p-5 rounded-xl bg-card border border-border space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0 space-y-4 rounded-xl border border-[#262E40] bg-[#1C2230] p-5 xl:col-span-2">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-3">
               <div>
-                <h3 className="text-sm font-bold text-foreground tracking-tight">Recent Activity</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {activityTab === 'bookings' ? 'Latest ticket bookings' : 'Latest payments & transactions'}
-                </p>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#A0A7B4]">
+                  Live Stream &amp; Audit
+                </span>
+                <h3 className="font-heading-display text-base font-bold tracking-tight text-white">
+                  Recent Live Activity
+                </h3>
               </div>
 
               {/* Bookings / Payments Toggle */}
-              <div className="flex items-center p-0.5 rounded-lg bg-muted border border-border text-xs">
+              <div className="flex items-center rounded-lg border border-[#262E40] bg-[#0B0D12] p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setActivityTab('bookings')}
                   className={cn(
-                    'px-2.5 py-1 rounded-md font-semibold transition-colors',
-                    activityTab === 'bookings' ? 'bg-[#E50914] text-white' : 'text-muted-foreground hover:text-foreground',
+                    'rounded-md px-3 py-1 font-semibold transition-colors',
+                    activityTab === 'bookings' ? 'bg-[#E50914] text-white' : 'text-[#A0A7B4] hover:text-white',
                   )}
                 >
-                  Bookings
+                  Recent Bookings
                 </button>
                 <button
                   type="button"
                   onClick={() => setActivityTab('payments')}
                   className={cn(
-                    'px-2.5 py-1 rounded-md font-semibold transition-colors',
-                    activityTab === 'payments' ? 'bg-[#E50914] text-white' : 'text-muted-foreground hover:text-foreground',
+                    'rounded-md px-3 py-1 font-semibold transition-colors',
+                    activityTab === 'payments' ? 'bg-[#E50914] text-white' : 'text-[#A0A7B4] hover:text-white',
                   )}
                 >
-                  Payments
+                  Payments Ledger
                 </button>
               </div>
             </div>
 
             {/* Status Filter & View All */}
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5 bg-muted/60 border border-border rounded-lg px-2 py-1 text-xs">
-                <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+              <div className="flex items-center gap-1.5 rounded-lg border border-[#262E40] bg-[#0B0D12] px-2.5 py-1 text-xs">
+                <Filter className="h-3.5 w-3.5 text-[#A0A7B4]" />
                 <select
                   value={activityStatusFilter}
                   onChange={(e) => setActivityStatusFilter(e.target.value as 'ALL' | 'CONFIRMED' | 'PENDING' | 'CANCELLED')}
                   aria-label="Filter activity by status"
-                  className="bg-transparent text-xs font-semibold text-foreground focus:outline-none cursor-pointer"
+                  className="cursor-pointer bg-transparent text-xs font-semibold text-white focus:outline-none"
                 >
-                  <option value="ALL" className="bg-card text-foreground">All Status</option>
-                  <option value="CONFIRMED" className="bg-card text-foreground">Confirmed</option>
-                  <option value="PENDING" className="bg-card text-foreground">Pending</option>
-                  <option value="CANCELLED" className="bg-card text-foreground">Cancelled</option>
+                  <option value="ALL" className="bg-[#1C2230] text-white">All Status</option>
+                  <option value="CONFIRMED" className="bg-[#1C2230] text-white">Confirmed</option>
+                  <option value="PENDING" className="bg-[#1C2230] text-white">Pending</option>
+                  <option value="CANCELLED" className="bg-[#1C2230] text-white">Cancelled</option>
                 </select>
               </div>
 
               <button
                 type="button"
                 onClick={() => navigate(activityTab === 'bookings' ? '/admin/bookings' : '/admin/payments')}
-                className="text-xs font-semibold text-[#E50914] hover:underline whitespace-nowrap"
+                className="whitespace-nowrap text-xs font-semibold text-[#F5B942] hover:underline"
               >
                 View all
               </button>
@@ -1424,8 +1489,8 @@ export const DashboardPage: React.FC = () => {
               <EmptyState title="Loading recent bookings" hint="Fetching latest bookings from API." />
             ) : bookingsError ? (
               <div className="flex flex-col items-center justify-center py-10 text-center">
-                <p className="text-sm font-semibold text-foreground">Unable to load recent bookings</p>
-                <p className="text-xs text-muted-foreground mt-1 max-w-md">{bookingsError}</p>
+                <p className="text-sm font-semibold text-white">Unable to load recent bookings</p>
+                <p className="mt-1 max-w-md text-xs text-[#A0A7B4]">{bookingsError}</p>
                 <Button variant="outline" size="sm" className="mt-4" onClick={() => void fetchAdminBookings()}>
                   Retry
                 </Button>
@@ -1433,27 +1498,27 @@ export const DashboardPage: React.FC = () => {
             ) : filteredBookings.length === 0 ? (
               <EmptyState title="No bookings found" hint="No bookings match the selected status filter." />
             ) : (
-              <div className="overflow-x-auto -mx-1">
-                <table className="w-full text-left text-xs min-w-[560px]">
-                  <thead>
-                    <tr className="border-b border-border text-muted-foreground uppercase text-[10px] tracking-wider">
-                      <th className="py-2.5 pr-3 font-semibold">Booking Code</th>
-                      <th className="py-2.5 pr-3 font-semibold">Customer</th>
-                      <th className="py-2.5 pr-3 font-semibold">Show</th>
-                      <th className="py-2.5 pr-3 font-semibold">Amount</th>
-                      <th className="py-2.5 pr-3 font-semibold">Status</th>
-                      <th className="py-2.5 font-semibold">Time</th>
+              <div className="overflow-x-auto rounded-lg border border-[#262E40]">
+                <table className="w-full min-w-[560px] text-left text-xs">
+                  <thead className="bg-[#151922]">
+                    <tr className="border-b border-[#262E40] text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
+                      <th className="px-3 py-2.5">Booking Code</th>
+                      <th className="px-3 py-2.5">Customer</th>
+                      <th className="px-3 py-2.5">Show</th>
+                      <th className="px-3 py-2.5 text-right">Amount</th>
+                      <th className="px-3 py-2.5">Status</th>
+                      <th className="px-3 py-2.5">Time</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-[#262E40]">
                     {filteredBookings.map((b) => (
-                      <tr key={b.id} className="hover:bg-muted/40 transition-colors">
-                        <td className="py-3 pr-3 font-mono font-semibold text-foreground">{b.bookingCode}</td>
-                        <td className="py-3 pr-3 font-medium text-foreground">Customer #{b.customerId}</td>
-                        <td className="py-3 pr-3 text-muted-foreground">Show #{b.showId}</td>
-                        <td className={cn('py-3 pr-3', getAmountClass(b.status))}>{formatCurrency(b.totalAmount)}</td>
-                        <td className="py-3 pr-3">{statusBadge(b.status)}</td>
-                        <td className="py-3 text-muted-foreground whitespace-nowrap">{formatDateTime(b.bookedAt)}</td>
+                      <tr key={b.id} className="transition-colors hover:bg-[#232A3B]">
+                        <td className="tabular-numeric px-3 py-3 font-mono font-semibold text-white">{b.bookingCode}</td>
+                        <td className="px-3 py-3 font-medium text-[#e2e2e9]">Customer #{b.customerId}</td>
+                        <td className="px-3 py-3 text-[#A0A7B4]">Show #{b.showId}</td>
+                        <td className={cn('tabular-numeric px-3 py-3 text-right', getAmountClass(b.status))}>{formatCurrency(b.totalAmount)}</td>
+                        <td className="px-3 py-3">{statusBadge(b.status)}</td>
+                        <td className="tabular-numeric whitespace-nowrap px-3 py-3 text-[#A0A7B4]">{formatDateTime(b.bookedAt)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1465,31 +1530,31 @@ export const DashboardPage: React.FC = () => {
           ) : filteredPayments.length === 0 ? (
             <EmptyState title="No payments found" hint="No payments match the selected status filter." />
           ) : (
-            <div className="overflow-x-auto -mx-1">
-              <table className="w-full text-left text-xs min-w-[560px]">
-                <thead>
-                  <tr className="border-b border-border text-muted-foreground uppercase text-[10px] tracking-wider">
-                    <th className="py-2.5 pr-3 font-semibold">Payment ID</th>
-                    <th className="py-2.5 pr-3 font-semibold">Customer</th>
-                    <th className="py-2.5 pr-3 font-semibold">Method</th>
-                    <th className="py-2.5 pr-3 font-semibold">Amount</th>
-                    <th className="py-2.5 pr-3 font-semibold">Status</th>
-                    <th className="py-2.5 font-semibold">Date</th>
+            <div className="overflow-x-auto rounded-lg border border-[#262E40]">
+              <table className="w-full min-w-[560px] text-left text-xs">
+                <thead className="bg-[#151922]">
+                  <tr className="border-b border-[#262E40] text-[10px] font-bold uppercase tracking-wider text-[#A0A7B4]">
+                    <th className="px-3 py-2.5">Payment ID</th>
+                    <th className="px-3 py-2.5">Customer</th>
+                    <th className="px-3 py-2.5">Method</th>
+                    <th className="px-3 py-2.5 text-right">Amount</th>
+                    <th className="px-3 py-2.5">Status</th>
+                    <th className="px-3 py-2.5">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-[#262E40]">
                   {filteredPayments.map((p) => (
-                    <tr key={p.id} className="hover:bg-muted/40 transition-colors">
-                      <td className="py-3 pr-3 font-mono font-semibold text-foreground">#{p.id}</td>
-                      <td className="py-3 pr-3 font-medium text-foreground">User #{p.customerId}</td>
-                      <td className="py-3 pr-3">
+                    <tr key={p.id} className="transition-colors hover:bg-[#232A3B]">
+                      <td className="tabular-numeric px-3 py-3 font-mono font-semibold text-white">#{p.id}</td>
+                      <td className="px-3 py-3 font-medium text-[#e2e2e9]">User #{p.customerId}</td>
+                      <td className="px-3 py-3">
                         <Badge variant={p.paymentMethod === 'KHQR' ? 'outline' : 'secondary'} size="sm">
                           {p.paymentMethod}
                         </Badge>
                       </td>
-                      <td className={cn('py-3 pr-3', getAmountClass(p.status))}>{formatCurrency(p.amount)}</td>
-                      <td className="py-3 pr-3">{statusBadge(p.status)}</td>
-                      <td className="py-3 text-muted-foreground whitespace-nowrap">
+                      <td className={cn('tabular-numeric px-3 py-3 text-right', getAmountClass(p.status))}>{formatCurrency(p.amount)}</td>
+                      <td className="px-3 py-3">{statusBadge(p.status)}</td>
+                      <td className="tabular-numeric whitespace-nowrap px-3 py-3 text-[#A0A7B4]">
                         {p.paidAt ? formatDateTime(p.paidAt) : 'Pending'}
                       </td>
                     </tr>

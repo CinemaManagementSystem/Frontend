@@ -1,258 +1,218 @@
-import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  Film,
-  LayoutDashboard,
-  Clapperboard,
-  Ticket,
-  Users,
-  Tags,
-  MapPin,
-  Building2,
-  MonitorPlay,
-  Armchair,
-  CalendarClock,
-  Package,
-  Popcorn,
-  ShoppingCart,
-  UtensilsCrossed,
-  CreditCard,
-  ReceiptText,
-  Crown,
-  Megaphone,
-  LogOut,
-  Settings,
-  ChevronDown,
-  ShieldCheck,
-  Images,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ChevronDown, Film, LogOut, Settings, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/store/authStore";
-import { LogoutModal } from "@/components/common/LogoutModal/LogoutModal";
-import { useToast } from "@/components/ui/Toast/Toast";
 import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { cn } from "@/lib/utils";
-import { useTranslation } from "react-i18next";
+import { normalizeUserRole } from "@/lib/authRole";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import {
+  SETTINGS_PATH,
+  getAdminNav,
+  isNavItemActive,
+  type AdminNavSection,
+} from "@/layouts/adminNav";
 
-interface MenuItem {
-  name: string;
-  path: string;
-  icon: LucideIcon;
+const COLLAPSED_STORAGE_KEY = "admin.sidebar.collapsed";
+
+function readCollapsed(): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(COLLAPSED_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
 }
 
-interface MenuSection {
-  label: string;
-  items: MenuItem[];
+function writeCollapsed(value: Record<string, boolean>) {
+  try {
+    localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // Storage can be unavailable (private mode); collapsing still works for this session.
+  }
 }
 
 export interface SidebarProps {
   isOpen?: boolean;
   onClose?: () => void;
+  onRequestLogout: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const toast = useToast();
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose, onRequestLogout }) => {
+  const { pathname } = useLocation();
   const { t } = useTranslation();
-  const { user, logoutAsync, isLoggingOut } = useAuthStore();
-  const [logoutOpen, setLogoutOpen] = useState(false);
+  const user = useAuthStore((state) => state.user);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const asideRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const handleLogout = async () => {
-    await logoutAsync();
-    setLogoutOpen(false);
-    toast.success("Successfully logged out");
-    navigate("/login");
+  const sections = useMemo(() => getAdminNav(user?.role), [user?.role]);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed);
+
+  const isSectionActive = (section: AdminNavSection) =>
+    section.items.some((navItem) => isNavItemActive(navItem, pathname));
+
+  // Make sure the section holding the current page is expanded after navigation.
+  useEffect(() => {
+    const active = sections.find((section) =>
+      section.items.some((navItem) => isNavItemActive(navItem, pathname)),
+    );
+    if (!active) return;
+    setCollapsed((prev) => {
+      if (!prev[active.id]) return prev;
+      const next = { ...prev, [active.id]: false };
+      writeCollapsed(next);
+      return next;
+    });
+  }, [pathname, sections]);
+
+  const toggleSection = (id: string) => {
+    setCollapsed((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      writeCollapsed(next);
+      return next;
+    });
   };
 
-  const sections: MenuSection[] = [
-    {
-      label: t('admin.cinema', 'Cinema'),
-      items: [
-        { name: t('admin.dashboard', 'Dashboard'), path: "/admin/dashboard", icon: LayoutDashboard },
-        { name: t('admin.categories', 'Categories'), path: "/admin/movie-categories", icon: Tags },
-        { name: t('admin.movies', 'Movies'), path: "/admin/movies", icon: Clapperboard },
-        { name: t('admin.locations', 'Locations'), path: "/admin/locations", icon: MapPin },
-        { name: t('admin.theaters', 'Theaters'), path: "/admin/theaters", icon: Building2 },
-        { name: t('admin.screens', 'Screens'), path: "/admin/screens", icon: MonitorPlay },
-        { name: t('admin.seats', 'Seats'), path: "/admin/seats", icon: Armchair },
-        { name: t('admin.shows', 'Shows'), path: "/admin/shows", icon: CalendarClock },
-      ],
-    },
-    {
-      label: t('admin.sales', 'Sales'),
-      items: [
-        { name: t('admin.bookings', 'Bookings'), path: "/admin/bookings", icon: Ticket },
-        { name: t('admin.bookingSeats', 'Booking Seats'), path: "/admin/booking-seats", icon: Armchair },
-        { name: t('admin.orders', 'Orders'), path: "/admin/orders", icon: ShoppingCart },
-        {
-          name: t('admin.orderItems', 'Order Items'),
-          path: "/admin/order-items",
-          icon: UtensilsCrossed,
-        },
-        { name: t('admin.promotions', 'Promotions'), path: "/admin/promotions", icon: Megaphone },
-      ],
-    },
-    {
-      label: t('admin.products', 'Products'),
-      items: [
-        {
-          name: t('admin.productCategories', 'Product Categories'),
-          path: "/admin/product-categories",
-          icon: Package,
-        },
-        { name: t('admin.products', 'Products'), path: "/admin/products", icon: Popcorn },
-      ],
-    },
-    {
-      label: t('admin.payments', 'Payments'),
-      items: [
-        { name: t('admin.payments', 'Payments'), path: "/admin/payments", icon: CreditCard },
-        {
-          name: t('admin.paymentTransactions', 'Payment Transactions'),
-          path: "/admin/payment-transactions",
-          icon: ReceiptText,
-        },
-      ],
-    },
-    {
-      label: t('admin.membership', 'Membership'),
-      items: [
-        { name: t('admin.plans', 'Plans'), path: "/admin/membership-plans", icon: Crown },
-        { name: t('admin.members', 'Members'), path: "/admin/membership-members", icon: Users },
-      ],
-    },
-    {
-      label: t('admin.administration', 'Administration'),
-      items: [
-        { name: t('admin.banners', 'Banners'), path: "/admin/banners", icon: Images },
-        { name: t('admin.users', 'Users'), path: "/admin/users", icon: Users },
-        { name: t('admin.security', 'Security Page'), path: "/admin/security", icon: ShieldCheck },
-      ],
-    },
-  ].filter((section) => section.items.length > 0);
+  // Mobile drawer: when closed it is off-screen, so remove it from tab order and the a11y tree.
+  const drawerHidden = !isDesktop && !isOpen;
+  useEffect(() => {
+    asideRef.current?.toggleAttribute("inert", drawerHidden);
+  }, [drawerHidden]);
 
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  // Mobile drawer: Escape closes, body scroll is locked, focus moves into the drawer.
+  const drawerOpen = !isDesktop && isOpen;
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [drawerOpen, onClose]);
 
-  const isActive = (path: string) =>
-    location.pathname === path ||
-    (path === "/admin/promotions" && location.pathname.startsWith("/admin/promotions")) ||
-    (path === "/admin/security" && location.pathname === "/admin/audit-logs");
-  const isSectionActive = (section: MenuSection) =>
-    section.items.some((item) => isActive(item.path));
-
-  const toggleSection = (label: string) => {
-    setCollapsed((prev) => ({ ...prev, [label]: !prev[label] }));
-  };
+  const settingsActive = pathname === SETTINGS_PATH || pathname.startsWith(`${SETTINGS_PATH}/`);
 
   return (
     <>
       {/* Mobile Drawer Backdrop */}
-      {isOpen && (
+      {drawerOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm transition-opacity lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
 
       <aside
+        ref={asideRef}
+        id="admin-sidebar"
+        aria-label={t("admin.portal", "Admin Portal")}
         className={cn(
-          "bg-sidebar border-r border-sidebar-border flex flex-col justify-between shrink-0 h-screen overflow-hidden",
-          "fixed inset-y-0 left-0 z-50 w-72 transition-transform duration-300 ease-in-out lg:static lg:h-full lg:w-64 lg:shrink-0 lg:translate-x-0 lg:z-auto",
-          isOpen ? "translate-x-0 shadow-2xl shadow-black/80" : "-translate-x-full lg:translate-x-0"
+          "flex h-screen shrink-0 flex-col justify-between overflow-hidden border-r border-[#262E40] bg-[#121722]",
+          "fixed inset-y-0 left-0 z-50 w-72 transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:h-full lg:w-64 lg:translate-x-0",
+          isOpen ? "translate-x-0 shadow-2xl shadow-black/80" : "-translate-x-full lg:translate-x-0",
         )}
       >
-        {/* Top Section */}
-        <div className="flex flex-col flex-1 min-h-0">
+        <div className="flex min-h-0 flex-1 flex-col">
           {/* Brand */}
-          <div className="h-16 px-5 sm:px-6 flex items-center justify-between border-b border-sidebar-border shrink-0">
-            <Link to="/admin/dashboard" onClick={onClose} className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-xl bg-[#E50914] flex items-center justify-center shadow-md shadow-[#E50914]/25 group-hover:scale-105 transition-transform">
-                <Film className="w-5 h-5 text-white" />
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#262E40] px-5 sm:px-6">
+            <Link
+              to="/admin/dashboard"
+              onClick={onClose}
+              className="group flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
+            >
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E50914] shadow-[0_0_16px_rgba(229,9,20,0.45)] transition-transform group-hover:scale-105">
+                <Film className="h-5 w-5 text-white" aria-hidden="true" />
               </div>
               <div>
-                <h1 className="text-sm font-black tracking-wider text-sidebar-foreground uppercase leading-tight">
+                <p className="font-heading-display text-base font-extrabold uppercase leading-tight tracking-wider text-white">
                   CINEMA<span className="text-[#E50914]">TIQUE</span>
-                </h1>
-                <span className="text-[10px] font-bold tracking-widest text-[#E50914] uppercase leading-relaxed block">
-                  {t('admin.portal', 'Admin Portal')}
+                </p>
+                <span className="block text-[10px] font-bold uppercase leading-relaxed tracking-widest text-[#A0A7B4]">
+                  {t("admin.portal", "Admin Portal")}
                 </span>
               </div>
             </Link>
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-sidebar-accent lg:hidden transition-colors cursor-pointer"
-              aria-label="Close sidebar"
+              className="cursor-pointer rounded-lg p-1.5 text-[#A0A7B4] transition-colors hover:bg-[#1C2230] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] lg:hidden"
+              aria-label={t("admin.closeMenu", "Close menu")}
             >
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 space-y-1 overflow-y-auto p-3 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <nav
+            aria-label={t("admin.mainNavigation", "Admin navigation")}
+            className="flex-1 space-y-3 overflow-y-auto p-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {sections.map((section) => {
-              const open = !collapsed[section.label];
+              const open = !collapsed[section.id];
               const sectionActive = isSectionActive(section);
+              const listId = `admin-nav-${section.id}`;
               return (
-                <div key={section.label} className="rounded-lg">
+                <div key={section.id}>
                   <button
                     type="button"
-                    onClick={() => toggleSection(section.label)}
+                    onClick={() => toggleSection(section.id)}
+                    aria-expanded={open}
+                    aria-controls={listId}
                     className={cn(
-                      "grid h-8 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-3 text-[10px] font-bold uppercase leading-none tracking-wider transition-colors",
-                      sectionActive
-                        ? "text-sidebar-foreground"
-                        : "text-muted-foreground hover:text-sidebar-foreground",
+                      "grid h-7 w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg px-2.5 text-[10px] font-bold uppercase leading-none tracking-wider transition-colors",
+                      "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]",
+                      sectionActive ? "text-[#e2e2e9]" : "text-[#64748B] hover:text-[#e2e2e9]",
                     )}
                   >
-                    <span className="truncate text-left">{section.label}</span>
-                    <ChevronDown
-                      className={cn(
-                        "h-3.5 w-3.5 shrink-0 justify-self-end transition-transform",
-                        open ? "" : "-rotate-90",
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-left">{t(section.label.key, section.label.fallback)}</span>
+                      {!open && sectionActive && (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E50914]" aria-hidden="true" />
                       )}
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn("h-3.5 w-3.5 shrink-0 transition-transform", !open && "-rotate-90")}
                     />
                   </button>
-                  {open && (
-                    <div className="mt-0.5 space-y-0.5">
-                      {section.items.map((item) => {
-                        const Icon = item.icon;
-                        const active = isActive(item.path);
-                        return (
+                  <ul id={listId} hidden={!open} className="mt-1 space-y-0.5">
+                    {section.items.map((navItem) => {
+                      const Icon = navItem.icon;
+                      const active = isNavItemActive(navItem, pathname);
+                      const label = t(navItem.label.key, navItem.label.fallback);
+                      return (
+                        <li key={navItem.id}>
                           <Link
-                            key={item.path}
-                            to={item.path}
+                            to={navItem.path}
                             onClick={onClose}
-                            title={item.name}
+                            title={label}
+                            aria-current={active ? "page" : undefined}
                             className={cn(
-                              "relative flex h-9 items-center gap-3 rounded-md px-3 text-xs font-medium leading-none transition-colors",
+                              "relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-medium leading-none transition-all",
+                              "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]",
                               active
-                                ? "bg-[#E50914]/15 text-[#E50914] font-semibold"
-                                : "text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent",
+                                ? "bg-[#E50914] font-semibold text-white shadow-[0_0_16px_rgba(229,9,20,0.4)]"
+                                : "text-[#94A3B8] hover:bg-[#1C2230] hover:text-white",
                             )}
                           >
-                            {active && (
-                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-md bg-[#E50914]" />
-                            )}
-                            <Icon
-                              className={cn(
-                                "w-4 h-4 shrink-0",
-                                active
-                                  ? "text-[#E50914]"
-                                  : "text-muted-foreground",
-                              )}
-                            />
-                            <span className="truncate leading-relaxed">
-                              {item.name}
-                            </span>
+                            <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                            <span className="truncate leading-relaxed">{label}</span>
                           </Link>
-                        );
-                      })}
-                    </div>
-                  )}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               );
             })}
@@ -260,63 +220,59 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
         </div>
 
         {/* Bottom Section */}
-        <div className="shrink-0 space-y-2 border-t border-sidebar-border bg-sidebar p-3">
-          {/* Settings */}
+        <div className="shrink-0 space-y-2 border-t border-[#262E40] bg-[#121722] p-3">
           <Link
-            to="/admin/settings"
+            to={SETTINGS_PATH}
             onClick={onClose}
-            className="flex h-9 items-center gap-3 rounded-lg px-3 text-xs font-semibold leading-none text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            aria-current={settingsActive ? "page" : undefined}
+            className={cn(
+              "flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-semibold leading-none transition-colors",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]",
+              settingsActive
+                ? "bg-[#E50914] text-white shadow-[0_0_16px_rgba(229,9,20,0.4)]"
+                : "text-[#94A3B8] hover:bg-[#1C2230] hover:text-white",
+            )}
           >
-            <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">{t('admin.settings', 'Settings')}</span>
+            <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t("admin.settings", "Settings")}</span>
           </Link>
 
-          {/* User Card */}
           {user && (
-            <div className="relative flex min-w-0 items-center gap-2 rounded-xl border border-sidebar-border bg-sidebar-accent p-2">
+            <div className="flex min-w-0 items-center gap-2 rounded-xl border border-[#262E40] bg-[#1C2230] p-2">
               <Link
-                to="/admin/settings"
+                to={SETTINGS_PATH}
                 onClick={onClose}
-                title="Open profile settings"
-                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition hover:bg-sidebar/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
+                title={t("admin.openProfile", "Open profile settings")}
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition hover:bg-[#232A3B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
               >
                 <Avatar
                   src={user.avatar}
-                  alt={user.username}
-                  className="h-8 w-8 shrink-0 border border-[#E50914]"
+                  alt=""
+                  className="h-8 w-8 shrink-0 rounded-full border border-[#F5B942]/70"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold leading-tight text-sidebar-foreground">
+                  <p className="truncate text-xs font-bold leading-tight text-white">
                     {user.name ?? user.username}
                   </p>
-                  <p className="truncate text-[10px] leading-tight text-muted-foreground">
-                    {user.email}
-                  </p>
-                  <p className="truncate text-[9px] font-bold uppercase leading-tight tracking-wider text-[#E50914]">
-                    {user.role}
+                  <p className="truncate text-[10px] leading-tight text-[#A0A7B4]">{user.email}</p>
+                  <p className="truncate text-[9px] font-bold uppercase leading-tight tracking-wider text-[#F5B942]">
+                    {t(`admin.role.${normalizeUserRole(user.role)}`, normalizeUserRole(user.role))}
                   </p>
                 </div>
               </Link>
               <button
                 type="button"
-                onClick={() => setLogoutOpen(true)}
-                title="Sign out"
-                aria-label="Sign out"
-                className="flex h-9 w-9 min-h-9 min-w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                onClick={onRequestLogout}
+                title={t("admin.signOut", "Sign out")}
+                aria-label={t("admin.signOut", "Sign out")}
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors hover:bg-rose-500/10 hover:text-rose-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           )}
         </div>
-
-      <LogoutModal
-        isOpen={logoutOpen}
-        isLoading={isLoggingOut}
-        onCancel={() => setLogoutOpen(false)}
-        onConfirm={handleLogout}
-      />
-    </aside>
+      </aside>
     </>
   );
 };

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Activity, AlertTriangle, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Eye, FileClock, Info, LockKeyhole, RefreshCw, Search, ShieldCheck, Unplug, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { Modal } from '@/components/ui/Modal/Modal';
 import { useAuthStore } from '@/store/authStore';
 import { auditLogService, isAuditLogConfigured } from '@/services/auditLogService';
@@ -83,24 +84,20 @@ function AuditLogContent() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-ring [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-ring">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />Security management
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">Audit log</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Review account activity, access attempts, and changes across your cinema.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" onClick={changeSource} className="gap-2">
-            <Eye className="h-4 w-4" aria-hidden="true" />{preview ? 'Exit sample preview' : 'Preview sample events'}
-          </Button>
-          <Button variant="outline" disabled={!enabled || loading || invalidDates} onClick={() => setRevision(current => current + 1)} className="gap-2">
-            <RefreshCw className={cn('h-4 w-4', loading && 'motion-safe:animate-spin')} aria-hidden="true" />Refresh
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-ring [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-ring">
+      <AdminPageHeader
+        description="Review account activity, access attempts, and changes across your cinema."
+        actions={
+          <>
+            <Button variant="outline" onClick={changeSource} className="gap-2 border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B]">
+              <Eye className="h-4 w-4" aria-hidden="true" />{preview ? 'Exit sample preview' : 'Preview sample events'}
+            </Button>
+            <Button variant="outline" disabled={!enabled || loading || invalidDates} onClick={() => setRevision(current => current + 1)} className="gap-2 border-[#262E40] bg-[#1C2230] text-white hover:bg-[#232A3B]">
+              <RefreshCw className={cn('h-4 w-4', loading && 'motion-safe:animate-spin')} aria-hidden="true" />Refresh
+            </Button>
+          </>
+        }
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm" role="status">
         <div className="flex items-start gap-3">

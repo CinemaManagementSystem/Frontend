@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Edit2, Eye, Megaphone, Pause, Play, Plus, RefreshCw, Search, TrendingUp, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
+import { AdminPageHeader } from '@/components/admin/PageHeader/AdminPageHeader';
 import { Spinner } from '@/components/ui/Spinner/Spinner';
 import { ConfirmDialog, DiscountLabel, StatusBadge, UsageProgress } from '@/components/promotions';
 import { getApiErrorMessage } from '@/services/apiClient';
@@ -100,22 +101,18 @@ export function PromotionsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E50914]">Promotion studio</p>
-          <h1 className="mt-1 text-2xl font-bold text-foreground">Promotions</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Create, pause, and review customer offers without deleting promotion history.
-          </p>
-        </div>
-        <Link
-          to="/admin/promotions/create"
-          className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#E50914] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#ff1f2d] sm:w-auto"
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          New promotion
-        </Link>
-      </section>
+      <AdminPageHeader
+        description="Create, pause, and review customer offers without deleting promotion history."
+        actions={
+          <Link
+            to="/admin/promotions/create"
+            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#E50914] px-4 text-sm font-semibold text-white shadow-lg shadow-[#E50914]/20 transition-colors hover:bg-[#B20710] sm:w-auto"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            New promotion
+          </Link>
+        }
+      />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-xl border border-border bg-card p-4">

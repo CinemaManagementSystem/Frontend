@@ -78,7 +78,7 @@ export const MovieCard: React.FC<MovieCardProps> = ({
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
       className={cn(
-        'group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-card p-3 transition-all duration-300 hover:border-[#E50914]/50 hover:shadow-xl hover:shadow-black/60 cursor-pointer',
+        'group flex flex-col justify-between overflow-hidden rounded-xl border border-[#303847]/80 bg-[#1a1b21] transition-all duration-300 hover:border-[#E50914]/60 hover:shadow-[0_16px_40px_rgba(0,0,0,0.65)] cursor-pointer',
         className,
       )}
       role="article"
@@ -88,9 +88,9 @@ export const MovieCard: React.FC<MovieCardProps> = ({
         if (e.key === 'Enter' || e.key === ' ') handleClick();
       }}
     >
-      {/* Poster with badges */}
-      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-muted/40 shadow-inner">
-        {!posterLoaded && <div className="absolute inset-0 animate-pulse bg-white/10" aria-hidden="true" />}
+      {/* Poster with Obsidian Cinema badges */}
+      <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#33353a]">
+        {!posterLoaded && <div className="absolute inset-0 animate-pulse bg-[#282a2f]" aria-hidden="true" />}
         <img
           src={posterSrc}
           alt={`${movie.title} poster`}
@@ -100,78 +100,88 @@ export const MovieCard: React.FC<MovieCardProps> = ({
             else setPosterLoaded(true);
           }}
           className={cn(
-            'h-full w-full object-cover transition-transform duration-500 group-hover:scale-105',
+            'h-full w-full object-cover transition-transform duration-700 group-hover:scale-105',
             posterLoaded ? 'opacity-100' : 'opacity-0',
           )}
           loading="lazy"
         />
 
-        {/* Gradient overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40 pointer-events-none" />
+        {/* Gradient overlay */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/20 to-transparent" />
 
-        {/* Top Badges: Age Rating & Rating Score */}
-        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 z-10 pointer-events-none">
-          <span className="rounded-md bg-black/75 backdrop-blur-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white border border-white/10">
+        {/* Top Badges: Status Pill & Age/Format Pill */}
+        <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded bg-[#0c0e13]/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            {movie.status === 'COMING_SOON' ? 'COMING_SOON' : 'NOW_SHOWING'}
+          </span>
+          <span className="rounded bg-[#f9bc45]/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#422d00] shadow-md">
             {ageRating}
           </span>
-          {movie.rating > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/75 backdrop-blur-md border border-amber-400/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">
-              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-              {movie.rating.toFixed(1)}
-            </span>
-          )}
         </div>
 
         {/* Advance ticket banner if applicable */}
         {showAdvanceTicket && (
-          <span className="absolute -left-10 top-5 w-40 -rotate-45 bg-[#E50914] py-1 text-center text-[10px] font-black tracking-wider uppercase text-white shadow-lg">
+          <span className="absolute -left-10 top-5 w-40 -rotate-45 bg-[#E50914] py-1 text-center text-[10px] font-black uppercase tracking-wider text-white shadow-lg">
             Advance
           </span>
         )}
 
-        {/* Bottom tags on poster: Genres */}
-        {movie.genres && movie.genres.length > 0 && (
-          <div className="absolute bottom-2.5 left-2.5 right-2.5 flex flex-wrap gap-1 z-10 pointer-events-none">
-            {movie.genres.slice(0, 2).map((genre) => (
-              <span
-                key={genre}
-                className="rounded bg-black/65 backdrop-blur-sm px-1.5 py-0.5 text-[10px] font-medium text-white/90 border border-white/10"
-              >
-                {genre}
-              </span>
-            ))}
+        {/* Bottom overlay: Star Rating & Duration */}
+        <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 flex items-center justify-between text-[#e2e2e9]">
+          <div className="flex items-center gap-1 text-xs font-semibold text-[#f9bc45]">
+            <Star className="h-3.5 w-3.5 fill-[#f9bc45] text-[#f9bc45]" />
+            <span className="tabular-numeric text-[#e2e2e9]">
+              {movie.rating > 0 ? movie.rating.toFixed(1) : '8.0'}
+            </span>
           </div>
-        )}
+          <span className="tabular-numeric text-xs font-medium text-[#e9bcb6]">
+            {movie.durationMinutes > 0 ? `${movie.durationMinutes} min` : showtimeLabel}
+          </span>
+        </div>
       </div>
 
       {/* Card Info & Actions */}
-      <div className="mt-3 flex flex-col flex-1 justify-between gap-2">
+      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
         <div>
           <h3
-            className="text-sm font-bold text-foreground leading-snug line-clamp-1 group-hover:text-[#E50914] transition-colors"
+            className="font-heading-display text-base font-semibold leading-snug text-[#e2e2e9] line-clamp-1 transition-colors group-hover:text-[#ffb4aa]"
             title={movie.title}
           >
             {movie.title}
           </h3>
 
-          {/* Contextual Next Available Showtime */}
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Clock className="h-3 w-3 text-emerald-400 shrink-0" />
-            <span className="text-[11px] font-semibold text-emerald-400 truncate">
-              {showtimeLabel}
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-[#94a3b8] line-clamp-1">
+            <span>{(movie.genres || []).slice(0, 2).join(', ') || 'Cinema'}</span>
+            <span>•</span>
+            <span className="inline-flex items-center gap-1 text-[#f9bc45]">
+              <Clock className="h-3 w-3 shrink-0" />
+              <span className="truncate">{showtimeLabel}</span>
             </span>
-          </div>
+          </p>
         </div>
 
-        {/* Prominent Book Now Button */}
-        <button
-          type="button"
-          onClick={handleBookNowClick}
-          className="mt-1.5 w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#E50914] hover:bg-[#ff1f2d] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-[#E50914]/25 hover:shadow-[#E50914]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <Ticket className="w-3.5 h-3.5" />
-          <span>{movie.status === 'COMING_SOON' ? 'View Details' : 'Book Now'}</span>
-        </button>
+        {/* Dual Action Row: Details + Book Now */}
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleClick();
+            }}
+            className="rounded-lg bg-[#33353a] px-2.5 py-2 text-center text-xs font-semibold text-[#e2e2e9] transition-colors hover:bg-[#37393f]"
+          >
+            Details
+          </button>
+          <button
+            type="button"
+            onClick={handleBookNowClick}
+            className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#E50914] px-2.5 py-2 text-center text-xs font-semibold text-[#fff7f6] shadow-[0_0_12px_rgba(229,9,20,0.4)] transition-all hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <Ticket className="h-3.5 w-3.5" />
+            <span>{movie.status === 'COMING_SOON' ? 'View Details' : 'Book Now'}</span>
+          </button>
+        </div>
       </div>
     </motion.div>
   );
