@@ -37,6 +37,14 @@ i18n
     },
   });
 
+// Keep <html lang> in sync so the browser and CSS (:lang(km)) apply Khmer typography.
+const syncHtmlLang = (lng?: string) => {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lng?.startsWith('km') ? 'km' : 'en';
+};
+syncHtmlLang(i18n.resolvedLanguage || i18n.language);
+i18n.on('languageChanged', syncHtmlLang);
+
 export function useTranslation() {
   const { t: translateFn, i18n: i18nInstance } = useReactI18nTranslation();
   const currentLng = (i18nInstance?.resolvedLanguage || i18nInstance?.language || 'en').startsWith('km') ? 'km' : 'en';
